@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "第二次世界大戰・戰情室",
+  "short_name": "二戰戰情室",
+  "description": "第二次世界大戰 3D 互動教學：戰情室標圖桌、世界地圖與時間軸自動導覽（1937–1945）。",
+  "lang": "zh-Hant-TW",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0c0b",
+  "theme_color": "#11120f",
+  "categories": ["education", "history"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

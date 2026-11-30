@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>二戰戰情室</title>
+<meta name="description" content="第二次世界大戰 3D 互動教學：戰情室標圖桌、世界地圖與時間軸自動導覽。">
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#11120f">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="二戰戰情室">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!-- 社群分享預覽 -->
+<meta property="og:title" content="第二次世界大戰・戰情室">
+<meta property="og:description" content="3D 互動教學：標圖桌上的世界地圖隨 1937–1945 時間演進，自動導覽 23 個關鍵事件。">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --panel:rgba(17,18,15,.84);--panel2:rgba(28,27,22,.9);--line:rgba(216,186,120,.28);
+  --ink:#f1e8d2;--mute:#b7ab8d;--gold:#dcb75e;--axis:#c8452f;--axisocc:#c57a5c;--allies:#3f7bbd;
+  --alliedocc:#7088a0;--ussr:#8a5aa0;--neutral:#cbbd98;--su:#e0a030;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0c0b;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.serif{font-family:"Noto Serif TC","Songti TC",serif}
+
+/* top brand */
+#brand{position:fixed;left:16px;top:14px;padding:10px 14px;max-width:360px;pointer-events:none}
+#brand h1{margin:0;font-size:20px;letter-spacing:.08em;color:var(--gold)}
+#brand p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+
+/* dashboard */
+#dash{position:fixed;right:16px;top:14px;width:300px;padding:12px 14px;font-size:12px}
+#dash .date{font-size:26px;line-height:1.1;color:var(--ink);letter-spacing:.04em}
+#dash .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mute)}
+#dash .row b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.prog{height:6px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#8d6b2a,var(--gold));width:0;transition:width .8s}
+.stack{display:flex;height:10px;border-radius:4px;overflow:hidden;margin-top:5px;background:#222}
+.stack i{display:block;height:100%;transition:width .9s}
+.bars{display:grid;grid-template-columns:28px 1fr 48px;gap:3px 6px;align-items:center;margin-top:6px}
+.bars span{color:var(--mute)}
+.bars .b{height:8px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.bars .b i{display:block;height:100%;transition:width .9s}
+.bars em{font-style:normal;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.sec{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.sec h4{margin:0 0 2px;font-size:11px;color:var(--gold);letter-spacing:.1em;font-weight:500}
+.note{font-size:10px;color:#8f866f;margin-top:4px}
+#dashToggle{display:none}
+
+/* event card */
+#card{position:fixed;left:16px;top:96px;width:370px;max-height:calc(100% - 200px);overflow:auto;padding:14px 16px 12px}
+#card .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.chip{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--gold);font-size:11px}
+#card h2{margin:6px 0 2px;font-size:24px;line-height:1.25}
+#card .place{font-size:12px;color:var(--mute)}
+#card .txt{font-size:14.5px;line-height:1.75;margin:8px 0;color:#eadfc6}
+#card .impact{font-size:13px;line-height:1.6;background:rgba(220,183,94,.09);border-left:3px solid var(--gold);padding:6px 10px;border-radius:4px}
+#card .q{font-size:13px;line-height:1.6;margin-top:8px;color:#cfe0f2;background:rgba(63,123,189,.12);border-left:3px solid var(--allies);padding:6px 10px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:10px;font-size:11px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:12px;height:9px;border-radius:2px;display:inline-block}
+.legend .ar{width:16px;height:3px;border-radius:2px}
+#cardToggle{display:none}
+
+/* bottom bar */
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(1100px,calc(100% - 32px));padding:10px 14px}
+#ctrls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:36px}
+.btn:hover{border-color:var(--gold)}
+.btn.on{background:rgba(220,183,94,.18);border-color:var(--gold);color:#fff}
+.btn.big{font-size:15px;padding:7px 16px;background:linear-gradient(#5a4520,#3a2c14);border-color:#b8923e}
+.spacer{flex:1}
+#tl{position:relative;height:34px;margin-top:8px}
+#tl .track{position:absolute;left:8px;right:8px;top:14px;height:4px;background:rgba(255,255,255,.1);border-radius:3px}
+#tl .fill{position:absolute;left:8px;top:14px;height:4px;background:var(--gold);border-radius:3px;transition:width .6s}
+#tl .dot{position:absolute;top:8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid #0b0c0b;cursor:pointer;transition:transform .2s}
+#tl .dot:hover,#tl .dot.cur{transform:scale(1.35);box-shadow:0 0 0 2px var(--gold)}
+#tl .yr{position:absolute;top:24px;font-size:10px;color:var(--mute);transform:translateX(-50%);pointer-events:none}
+#tip{position:fixed;padding:4px 8px;font-size:12px;pointer-events:none;display:none;z-index:30}
+#evProg{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);opacity:.7;width:0;border-radius:0 0 0 12px}
+
+/* bubble */
+#bubble{position:fixed;z-index:20;max-width:280px;padding:10px 12px;font-size:13px;line-height:1.6;display:none;pointer-events:none;transform:translate(-50%,-100%)}
+#bubble b{color:var(--gold);display:block;font-size:12px;margin-bottom:2px}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:rgba(216,186,120,.5)}
+
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);padding:8px 14px;font-size:13px;opacity:0;transition:opacity .5s;pointer-events:none;z-index:25}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity 1.6s}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,18,12,.55),rgba(5,5,4,.92));padding:16px}
+#intro .box{max-width:620px;padding:26px 26px 20px;text-align:left}
+#intro h1{margin:0;font-size:34px;color:var(--gold);letter-spacing:.12em}
+#intro .sub{color:var(--mute);margin:6px 0 14px;font-size:14px}
+#intro ul{margin:0 0 16px;padding-left:20px;line-height:1.8;font-size:14px;color:#e4d9bf}
+#intro .acts{display:flex;gap:10px;flex-wrap:wrap}
+#intro .acts .btn{font-size:15px;padding:10px 18px}
+#loading{font-size:12px;color:var(--mute);margin-top:10px}
+
+@media (max-width:760px){
+  #brand{left:10px;top:10px;padding:6px 10px;max-width:58%}
+  #brand h1{font-size:15px}#brand p{display:none}
+  #dash{right:10px;top:10px;width:auto;min-width:150px;max-width:46%;padding:8px 10px}
+  #dash .date{padding-right:44px}
+  #tl .yr.m-hide{display:none}
+  #dash .date{font-size:16px}
+  #dash .more{display:none}
+  #dash.open .more{display:block}
+  #dash.open{max-width:calc(100% - 20px);width:calc(100% - 20px);z-index:12}
+  #dashToggle{display:block;position:absolute;right:6px;top:6px;background:none;border:0;color:var(--gold);font-size:12px;cursor:pointer;padding:2px 4px;white-space:nowrap}
+  #card{left:10px;right:10px;width:auto;top:auto;bottom:118px;max-height:38vh;padding:10px 12px}
+  #card h2{font-size:18px;margin-top:4px}
+  #card .txt{font-size:13.5px;line-height:1.65}
+  #card.min .body{display:none}
+  #cardToggle{display:block;position:absolute;right:8px;top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:3px 8px;cursor:pointer}
+  #bar{bottom:8px;width:calc(100% - 20px);padding:8px}
+  .btn{padding:6px 8px;font-size:12px;min-height:34px}
+  .btn .lbl{display:none}
+  #intro h1{font-size:24px}
+  #intro .box{padding:18px}
+}
+
+/* ===== RWD 補強 ===== */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+html,body{height:100dvh}
+#bInstall{display:none}
+#brand .short{display:none}
+@media (max-width:760px){#brand .long{display:none}#brand .short{display:inline}}
+#bInstall.show{display:inline-flex}
+#net{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + var(--st));z-index:26;padding:4px 10px;font-size:12px;color:#ffd9a0;display:none}
+#net.show{display:block}
+#intro .box{max-height:calc(100dvh - 32px);overflow:auto}
+#intro .pwa{font-size:12px;color:var(--mute);margin-top:8px}
+/* 安全區（瀏海、圓角、Home 指示條） */
+#brand{left:calc(16px + var(--sl));top:calc(14px + var(--st))}
+#dash{right:calc(16px + var(--sr));top:calc(14px + var(--st))}
+#card{left:calc(16px + var(--sl))}
+#bar{bottom:calc(14px + var(--sb))}
+/* 平板（直式與小筆電） */
+@media (min-width:761px) and (max-width:1180px){
+  #brand{max-width:280px}#brand h1{font-size:17px}
+  #dash{width:250px;padding:10px 12px}
+  #dash .date{font-size:21px}
+  #card{width:320px;top:calc(84px + var(--st));max-height:calc(100dvh - 230px)}
+  #card h2{font-size:20px}
+  #card .txt{font-size:13.5px;line-height:1.7}
+  .btn{padding:6px 9px;font-size:12.5px}
+}
+/* 平板直式：資訊卡移到下方，避免擋住地圖 */
+@media (min-width:761px) and (max-width:1024px) and (orientation:portrait){
+  #card{left:calc(16px + var(--sl));right:calc(16px + var(--sr));width:auto;top:auto;bottom:calc(126px + var(--sb));max-height:30dvh}
+}
+/* 手機 */
+@media (max-width:760px){
+  #brand{left:calc(10px + var(--sl));top:calc(10px + var(--st))}
+  #dash{right:calc(10px + var(--sr));top:calc(10px + var(--st))}
+  #dash.open{max-height:calc(100dvh - 150px - var(--st));overflow:auto}
+  #card{left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(118px + var(--sb));max-height:38dvh}
+  #bar{bottom:calc(8px + var(--sb))}
+  #ctrls{gap:4px}
+  #bubble{max-width:min(240px,70vw);font-size:12.5px}
+  #brand{max-width:calc(100% - 200px - var(--sl) - var(--sr))}
+  #brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dash{max-width:none}
+  #dash .date{font-size:15px;white-space:nowrap}
+}
+/* 很窄的手機 */
+@media (max-width:360px){
+  .btn{padding:5px 6px;min-height:32px}
+  #brand h1{font-size:13px}
+  #bSpeed{min-width:34px;justify-content:center}
+}
+/* 手機橫放（高度很矮） */
+@media (max-height:500px) and (orientation:landscape){
+  #brand{display:none}
+  #dash{top:calc(6px + var(--st));right:calc(8px + var(--sr));padding:6px 10px;width:auto;min-width:150px;max-width:34%}
+  #dash .date{font-size:15px;padding-right:44px}
+  #dash .more{display:none}
+  #dash.open .more{display:block}
+  #dash.open{max-height:calc(100dvh - 80px);overflow:auto}
+  #dashToggle{display:block;position:absolute;right:6px;top:6px;background:none;border:0;color:var(--gold);font-size:12px;cursor:pointer;padding:2px 4px;white-space:nowrap}
+  #card{left:calc(8px + var(--sl));right:auto;top:calc(6px + var(--st));bottom:auto;width:min(340px,44vw);max-height:calc(100dvh - 92px);padding:8px 10px}
+  #card h2{font-size:16px}
+  #card .txt{font-size:12.5px;line-height:1.55}
+  #card.min .body{display:none}
+  #cardToggle{display:block;position:absolute;right:8px;top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:3px 8px;cursor:pointer}
+  #bar{bottom:calc(4px + var(--sb));padding:5px 8px;width:calc(100% - 16px - var(--sl) - var(--sr))}
+  .btn{min-height:30px;padding:4px 8px;font-size:12px}
+  .btn .lbl{display:none}
+  #tl{height:26px;margin-top:4px}
+  #tl .yr{display:none}
+  #intro h1{font-size:22px}
+  #intro ul{font-size:12.5px;line-height:1.6}
+}
+/* 大螢幕（2K／投影） */
+@media (min-width:1800px){
+  html{font-size:18px}
+  #brand h1{font-size:24px}
+  #dash{width:360px;font-size:13.5px}
+  #dash .date{font-size:30px}
+  #card{width:440px}
+  #card h2{font-size:28px}
+  #card .txt{font-size:16.5px}
+  #card .impact,#card .q{font-size:14.5px}
+  .btn{font-size:15px;min-height:42px}
+}
+/* 觸控裝置：按鈕加大好按 */
+@media (hover:none) and (pointer:coarse) and (min-width:761px){
+  #tl .dot{width:20px;height:20px;margin-left:-10px;top:6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 以「主畫面 App」開啟時 */
+@media (display-mode:standalone){
+  #bInstall{display:none!important}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="第二次世界大戰 3D 戰情室"></canvas>
+
+<div id="brand" class="panel"><h1 class="serif"><span class="long">第二次世界大戰</span><span class="short">二戰</span>・戰情室</h1><p>1937–1945｜標圖桌上的世界地圖隨時間演進</p></div>
+
+<div id="dash" class="panel" aria-live="polite">
+  <button id="dashToggle" aria-label="展開儀表板">儀表 ▾</button>
+  <div class="date serif" id="dDate">—</div>
+  <div class="more">
+    <div class="row"><span id="dDayLbl">戰爭進程</span><b id="dDays">—</b></div>
+    <div class="prog"><i id="dProg"></i></div>
+    <div class="sec"><h4>地圖陸地控制比例（概估）</h4>
+      <div class="stack" id="dStack"><i style="background:var(--axis)"></i><i style="background:var(--allies)"></i><i style="background:var(--ussr)"></i><i style="background:var(--neutral)"></i></div>
+      <div class="row" style="margin-top:4px"><span>軸心及其佔領區</span><b id="dAx">—</b></div>
+      <div class="row" style="margin-top:2px"><span>同盟國（含蘇聯）</span><b id="dAl">—</b></div>
+    </div>
+    <div class="sec"><h4 id="dAcT">年度軍機產量（架）</h4>
+      <div class="bars" id="dBars"></div>
+      <div class="note">資料：常見二戰軍機產量統計，各來源數字略有差異。</div>
+    </div>
+  </div>
+</div>
+
+<div id="card" class="panel">
+  <button id="cardToggle">收合</button>
+  <div class="meta"><span class="chip" id="cTheatre">—</span><span id="cDate">—</span><span id="cIdx"></span></div>
+  <h2 class="serif" id="cTitle">—</h2>
+  <div class="body">
+    <div class="place" id="cPlace"></div>
+    <div class="txt" id="cText"></div>
+    <div class="impact" id="cImpact"></div>
+    <div class="q" id="cQ"></div>
+    <div class="legend">
+      <span><i style="background:var(--axis)"></i>軸心國</span>
+      <span><i style="background:repeating-linear-gradient(45deg,#8f2f24 0 2px,#c57a5c 2px 5px)"></i>軸心佔領／附庸</span>
+      <span><i style="background:var(--allies)"></i>同盟國</span>
+      <span><i style="background:var(--ussr)"></i>蘇聯（1941.6前）</span>
+      <span><i style="background:var(--alliedocc)"></i>盟軍佔領</span>
+      <span><i style="background:var(--neutral)"></i>中立／其他</span>
+      <span><i class="ar" style="background:#d23b2a"></i>軸心攻勢</span>
+      <span><i class="ar" style="background:#3d86d6"></i>西方盟軍</span>
+      <span><i class="ar" style="background:var(--su)"></i>蘇軍</span>
+    </div>
+  </div>
+</div>
+
+<div id="bar" class="panel">
+  <div id="ctrls">
+    <button class="btn" id="bPrev" title="上一事件 (←)">⏮<span class="lbl">上一個</span></button>
+    <button class="btn big" id="bPlay" title="自動播放 (空白鍵)">▶<span class="lbl">自動播放</span></button>
+    <button class="btn" id="bNext" title="下一事件 (→)">⏭<span class="lbl">下一個</span></button>
+    <span class="spacer"></span>
+    <button class="btn" id="bHome" title="回到全景 (H)">🗺<span class="lbl">全景</span></button>
+    <button class="btn on" id="bFollow" title="自動運鏡">🎥<span class="lbl">運鏡</span></button>
+    <button class="btn" id="bSound" title="音效">🔇<span class="lbl">音效</span></button>
+    <button class="btn" id="bVoice" title="語音旁白">🗣<span class="lbl">旁白</span></button>
+    <button class="btn" id="bSpeed" title="播放速度">1×</button>
+    <button class="btn" id="bInstall" title="安裝到桌面／主畫面">📲<span class="lbl">安裝</span></button>
+  </div>
+  <div id="tl"><div class="track"></div><div class="fill" id="tlFill"></div></div>
+  <div id="evProg"></div>
+</div>
+<div id="tip" class="panel"></div>
+<div id="bubble" class="panel"></div>
+<div id="toast" class="panel"></div>
+<div id="flash"></div>
+<div id="net" class="panel" role="status">⚠ 目前離線：已快取的內容仍可使用</div>
+
+<div id="intro">
+  <div class="box panel">
+    <h1 class="serif">第二次世界大戰・戰情室</h1>
+    <div class="sub">從 1937 年盧溝橋事變到 1945 年聯合國成立，跟著標圖桌上的世界地圖，看戰局怎麼一步步改變。</div>
+    <ul>
+      <li><b>自動導覽：</b>共 23 個關鍵事件，地圖顏色、箭頭、部隊、飛機和船艦會跟著時間變化。</li>
+      <li><b>操作方式：</b>電腦用滑鼠拖曳旋轉、滾輪縮放；手機用單指旋轉、雙指縮放；按「全景」回到整體視角。</li>
+      <li><b>互動：</b>點房間裡的人物，聽他們解說；點雷達、無線電、電話、地球儀、警報器，會有動作和聲音；點地圖上的圖釘可跳到該事件。</li>
+    </ul>
+    <div class="acts">
+      <button class="btn big" id="goSound">▶ 進入戰情室（開啟音效）</button>
+      <button class="btn" id="goMute">靜音進入</button>
+    </div>
+    <div id="loading">正在載入 3D 引擎與世界地圖資料…</div>
+    <div class="pwa" id="pwaHint">可安裝成 App：電腦版 Chrome／Edge 按網址列的「安裝」圖示；Android 用選單「加到主畫面」；iPhone／iPad 用 Safari「分享 → 加入主畫面」。首次開啟後即可離線使用。</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   基本工具
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const V3 = THREE.Vector3;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// 版面狀態：手機直式（窄）或手機橫放（矮）都視為小螢幕，隨視窗大小即時更新
+const mqNarrow = matchMedia('(max-width:760px)'), mqShort = matchMedia('(max-height:500px) and (orientation:landscape)');
+let isSmall = mqNarrow.matches || mqShort.matches;
+const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+function T(s) { const [y, m, d] = s.split('-').map(Number); const st = Date.UTC(y, 0, 1), en = Date.UTC(y + 1, 0, 1); return y + (Date.UTC(y, m - 1, d) - st) / (en - st); }
+function M(color, o = {}) { return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: .8, metalness: .05 }, o)); }
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene, shadow = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (shadow) { m.castShadow = true; m.receiveShadow = true; } parent.add(m); return m; }
+const Bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const Cy = (rt, rb, h, s = 16) => new THREE.CylinderGeometry(rt, rb, h, s);
+const Sp = (r, a = 16, b = 12) => new THREE.SphereGeometry(r, a, b);
+function canvasTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { c, ctx: c.getContext('2d'), t }; }
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+const FONT = '"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+const SERIF = '"Noto Serif TC","Songti TC","PMingLiU",serif';
+
+/* ============================================================
+   渲染器、場景、相機、控制
+   ============================================================ */
+const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isSmall ? 1.6 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const MAXANI = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07080a);
+scene.fog = new THREE.Fog(0x07080a, 34, 80);
+
+const camera = new THREE.PerspectiveCamera(isSmall ? 55 : 45, innerWidth / innerHeight, .03, 220);
+const HOME = { pos: new V3(0, 12.3, isSmall ? 19.2 : 17.2), tgt: new V3(0, 1, .6) };
+camera.position.set(14, 11, 19);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.tgt);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.minDistance = 1.0; controls.maxDistance = 36;
+controls.maxPolarAngle = Math.PI * .495;
+controls.screenSpacePanning = true;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+controls.zoomSpeed = 1.1; controls.rotateSpeed = .8;
+
+/* ============================================================
+   地圖投影（標圖桌）
+   經度範圍 -130°～230°：讓太平洋（日本—夏威夷—中途島）與大西洋都連續
+   ============================================================ */
+const LON0 = -130, LATN = 80, LATS = -55;
+const TABLE_Y = 1.0, MAP_W = 24, MAP_H = MAP_W * (LATN - LATS) / 360;
+function lonU(lon) { let u = lon - LON0; u = ((u % 360) + 360) % 360; return u; }
+function mapPos(lon, lat, h = 0) { return new V3((lonU(lon) / 360 - .5) * MAP_W, TABLE_Y + .012 + h, ((LATN - lat) / (LATN - LATS) - .5) * MAP_H); }
+
+/* ============================================================
+   陣營分類（依國名＋日期）
+   ============================================================ */
+const BRIT = new Set(['United Kingdom', 'Canada', 'Australia', 'New Zealand', 'South Africa', 'India', 'Pakistan', 'Bangladesh', 'Sri Lanka', 'Egypt', 'Sudan', 'S. Sudan', 'Kenya', 'Uganda', 'Tanzania', 'Nigeria', 'Ghana', 'Sierra Leone', 'Gambia', 'Zambia', 'Zimbabwe', 'Malawi', 'Botswana', 'Namibia', 'Lesotho', 'eSwatini', 'Iraq', 'Jordan', 'Israel', 'Palestine', 'Cyprus', 'Papua New Guinea', 'Guyana', 'Belize', 'Jamaica', 'Somaliland', 'Solomon Is.', 'Fiji', 'Vanuatu']);
+const USSR = new Set(['Russia', 'Kazakhstan', 'Uzbekistan', 'Turkmenistan', 'Kyrgyzstan', 'Tajikistan', 'Georgia', 'Armenia', 'Azerbaijan', 'Mongolia']);
+const USSR_W = new Set(['Ukraine', 'Belarus', 'Moldova']);
+const BALTIC = new Set(['Lithuania', 'Latvia', 'Estonia']);
+const YUGO = new Set(['Serbia', 'Croatia', 'Bosnia and Herz.', 'Slovenia', 'Montenegro', 'Macedonia', 'North Macedonia', 'Kosovo']);
+const INDOCHINA = new Set(['Vietnam', 'Laos', 'Cambodia']);
+const ITAL_E = new Set(['Ethiopia', 'Eritrea', 'Somalia', 'Djibouti']);
+const VICHY_N = new Set(['Morocco', 'Algeria', 'Tunisia', 'W. Sahara']);
+const VICHY_W = new Set(['Senegal', 'Mali', 'Mauritania', 'Guinea', 'Niger', 'Burkina Faso', "Côte d'Ivoire", 'Benin', 'Togo']);
+const FREE_FR = new Set(['Chad', 'Cameroon', 'Central African Rep.', 'Congo', 'Gabon', 'New Caledonia']);
+
+function cat(n, d) {
+  const b = s => d >= T(s);
+  if (n === 'Germany' || n === 'Austria') return b('1945-05-08') ? 'alliedOcc' : 'axis';
+  if (n === 'Italy') return b('1945-05-02') ? 'allies' : b('1943-09-08') ? 'axisOcc' : 'axis';
+  if (n === 'Japan') return b('1945-09-02') ? 'alliedOcc' : 'axis';
+  if (n === 'Taiwan') return b('1945-10-25') ? 'allies' : b('1945-08-15') ? 'alliedOcc' : 'axis';
+  if (n === 'North Korea' || n === 'South Korea') return b('1945-08-15') ? 'alliedOcc' : 'axis';
+  if (n === 'Czechia') return b('1945-05-09') ? 'allies' : 'axisOcc';
+  if (n === 'Slovakia') return b('1945-04-04') ? 'allies' : 'axis';
+  if (n === 'Poland') return b('1945-01-17') ? 'allies' : b('1939-09-28') ? 'axisOcc' : 'allies';
+  if (n === 'France') return b('1944-08-25') ? 'allies' : b('1940-06-22') ? 'axisOcc' : 'allies';
+  if (n === 'Belgium' || n === 'Luxembourg') return b('1944-09-10') ? 'allies' : b('1940-05-28') ? 'axisOcc' : b('1940-05-10') ? 'allies' : 'neutral';
+  if (n === 'Netherlands') return b('1945-05-05') ? 'allies' : b('1940-05-15') ? 'axisOcc' : b('1940-05-10') ? 'allies' : 'neutral';
+  if (n === 'Denmark') return b('1945-05-05') ? 'allies' : b('1940-04-09') ? 'axisOcc' : 'neutral';
+  if (n === 'Norway') return b('1945-05-08') ? 'allies' : b('1940-06-10') ? 'axisOcc' : b('1940-04-09') ? 'allies' : 'neutral';
+  if (BRIT.has(n)) return 'allies';
+  if (n === 'United States of America') return b('1941-12-08') ? 'allies' : 'neutral';
+  if (USSR.has(n)) return b('1941-06-22') ? 'allies' : 'ussr';
+  if (USSR_W.has(n)) return b('1944-08-01') ? 'allies' : b('1941-07-15') ? 'axisOcc' : b('1941-06-22') ? 'allies' : 'ussr';
+  if (BALTIC.has(n)) return b('1944-10-15') ? 'allies' : b('1941-07-10') ? 'axisOcc' : b('1940-06-17') ? 'ussr' : 'neutral';
+  if (n === 'Finland') return (b('1941-06-25') && !b('1944-09-19')) ? 'axis' : 'neutral';
+  if (n === 'Hungary') return b('1945-04-04') ? 'alliedOcc' : b('1940-11-20') ? 'axis' : 'neutral';
+  if (n === 'Romania') return b('1944-08-23') ? 'allies' : b('1940-11-23') ? 'axis' : 'neutral';
+  if (n === 'Bulgaria') return b('1944-09-09') ? 'allies' : b('1941-03-01') ? 'axis' : 'neutral';
+  if (YUGO.has(n)) return b('1944-10-20') ? 'allies' : b('1941-04-17') ? 'axisOcc' : 'neutral';
+  if (n === 'Albania') return b('1944-11-29') ? 'allies' : b('1939-04-07') ? 'axisOcc' : 'neutral';
+  if (n === 'Greece') return b('1944-10-12') ? 'allies' : b('1941-04-27') ? 'axisOcc' : b('1940-10-28') ? 'allies' : 'neutral';
+  if (n === 'China') return 'allies';
+  if (INDOCHINA.has(n)) return b('1945-08-15') ? 'alliedOcc' : b('1940-09-22') ? 'axisOcc' : 'neutral';
+  if (n === 'Thailand') return b('1945-08-15') ? 'neutral' : b('1941-12-08') ? 'axis' : 'neutral';
+  if (n === 'Myanmar') return b('1945-05-03') ? 'allies' : b('1942-05-01') ? 'axisOcc' : 'allies';
+  if (n === 'Malaysia' || n === 'Brunei') return b('1945-09-12') ? 'allies' : b('1942-02-15') ? 'axisOcc' : 'allies';
+  if (n === 'Indonesia' || n === 'Timor-Leste') return b('1945-08-15') ? 'allies' : b('1942-03-09') ? 'axisOcc' : 'allies';
+  if (n === 'Philippines') return b('1945-03-03') ? 'allies' : b('1942-05-06') ? 'axisOcc' : b('1941-12-08') ? 'allies' : 'neutral';
+  if (n === 'Libya') return b('1943-01-23') ? 'alliedOcc' : 'axis';
+  if (ITAL_E.has(n)) return b('1941-05-05') ? 'allies' : 'axis';
+  if (VICHY_N.has(n)) return (b('1940-06-22') && !b(n === 'Tunisia' ? '1943-05-13' : '1942-11-11')) ? 'axisOcc' : 'allies';
+  if (VICHY_W.has(n)) return (b('1940-06-22') && !b('1942-11-23')) ? 'axisOcc' : 'allies';
+  if (n === 'Syria' || n === 'Lebanon') return (b('1940-06-22') && !b('1941-07-14')) ? 'axisOcc' : 'allies';
+  if (n === 'Madagascar') return (b('1940-06-22') && !b('1942-11-06')) ? 'axisOcc' : 'allies';
+  if (FREE_FR.has(n)) return 'allies';
+  if (n === 'Iran') return b('1941-08-25') ? 'alliedOcc' : 'neutral';
+  if (n === 'Brazil') return b('1942-08-22') ? 'allies' : 'neutral';
+  if (n === 'Mexico') return b('1942-05-22') ? 'allies' : 'neutral';
+  return 'neutral';
+}
+const FILL = { axis: '#8f2f24', axisOcc: '#b86e52', allies: '#2f5d8c', alliedOcc: '#5f7389', ussr: '#6b4a82', neutral: '#cbbd98' };
+const FLAT = { axis: '#ff0000', axisOcc: '#ff8000', allies: '#0000ff', alliedOcc: '#00ffff', ussr: '#ff00ff', neutral: '#00ff00' };
+
+/* 日軍在中國的佔領區（概略多邊形） */
+const MANCHUKUO = [[119.5, 41], [121, 40.8], [124.3, 40], [126, 41.5], [128.5, 42], [130.5, 42.5], [131.2, 45], [133.5, 45.2], [135, 48.4], [131, 47.7], [127.5, 49.7], [125.5, 52.8], [120.5, 53.2], [119.5, 50], [117.5, 49.5], [116, 47], [117.5, 45], [118, 42.5]];
+const CHINA_OCC = [[114, 41.5], [118, 42.5], [119.5, 41], [121.5, 39], [122.5, 37.5], [120.5, 36], [119.5, 34.5], [121.5, 32], [122, 30.5], [121.5, 29], [120, 27], [117, 23.5], [114.5, 22.3], [113, 22], [111.5, 21.5], [110.3, 22.6], [113, 24.5], [113.5, 27], [112.5, 29.5], [111, 31], [111.5, 33], [110.5, 35], [111.5, 37.5], [111, 39.5], [112, 41]];
+
+const CITIES = [['倫敦', -0.12, 51.5], ['巴黎', 2.35, 48.86], ['柏林', 13.4, 52.52], ['羅馬', 12.5, 41.9], ['華沙', 21, 52.23], ['莫斯科', 37.6, 55.75], ['列寧格勒', 30.3, 59.94], ['史達林格勒', 44.5, 48.7], ['開羅', 31.24, 30.04], ['東京', 139.7, 35.68], ['北平', 116.4, 39.9], ['南京', 118.8, 32.06], ['重慶', 106.55, 29.56], ['上海', 121.47, 31.23], ['香港', 114.17, 22.3], ['臺北', 121.56, 25.04], ['新加坡', 103.82, 1.35], ['馬尼拉', 120.98, 14.6], ['珍珠港', -157.95, 21.35], ['中途島', -177.37, 28.2], ['華盛頓', -77.04, 38.9], ['紐約', -74, 40.71], ['舊金山', -122.42, 37.77], ['雅爾達', 34.16, 44.5], ['廣島', 132.45, 34.39], ['德黑蘭', 51.39, 35.69], ['阿拉曼', 28.95, 30.83], ['雪梨', 151.2, -33.87], ['新德里', 77.2, 28.6], ['莫曼斯克', 33.08, 68.97], ['奧斯威辛', 19.2, 50.03], ['雷伊泰', 125, 10.8]];
+const OCEANS = [['大 西 洋', -38, 28], ['太 平 洋', -150, 8], ['太 平 洋', 165, -18], ['印 度 洋', 78, -22], ['北 冰 洋', 70, 76]];
+
+let WORLD = null;
+async function loadWorld() {
+  try {
+    const r = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json');
+    const topo = await r.json();
+    WORLD = topojson.feature(topo, topo.objects.countries).features.filter(f => f.properties && f.properties.name !== 'Antarctica');
+  } catch (e) { console.warn('world data failed', e); WORLD = null; }
+}
+
+const patCache = new WeakMap();
+function hatch(ctx, scale) {
+  let p = patCache.get(ctx); if (p) return p;
+  const s = Math.max(6, Math.round(8 * scale)); const c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d');
+  x.fillStyle = FILL.axisOcc; x.fillRect(0, 0, s, s); x.strokeStyle = '#8f2f24'; x.lineWidth = Math.max(1.4, s * .22);
+  x.beginPath(); x.moveTo(-1, s + 1); x.lineTo(s + 1, -1); x.moveTo(-1, 1); x.lineTo(1, -1); x.moveTo(s - 1, s + 1); x.lineTo(s + 1, s - 1); x.stroke();
+  p = ctx.createPattern(c, 'repeat'); patCache.set(ctx, p); return p;
+}
+
+function tracePolys(ctx, polys, X, Y, off) {
+  for (const poly of polys) for (const ring of poly) {
+    let prev = null;
+    for (let i = 0; i < ring.length; i++) {
+      let lon = ring[i][0];
+      if (prev !== null) { while (lon - prev > 180) lon -= 360; while (lon - prev < -180) lon += 360; }
+      prev = lon;
+      const x = X(lon) + off, y = Y(ring[i][1]);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  }
+}
+
+/** 畫世界地圖到 2D canvas。P = {lon0, latN, latS}；flat=true 時只畫純色供面積統計 */
+function drawWorld(ctx, cw, ch, P, d, flat, ev) {
+  const X = lon => (lon - P.lon0) / 360 * cw, Y = lat => (P.latN - lat) / (P.latN - P.latS) * ch;
+  const k = cw / 3600;
+  ctx.save();
+  ctx.fillStyle = flat ? '#000' : '#17343d'; ctx.fillRect(0, 0, cw, ch);
+  if (!flat) {
+    // 海洋紋理與經緯線
+    const g = ctx.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, 'rgba(255,255,255,.03)'); g.addColorStop(1, 'rgba(0,0,0,.12)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+    ctx.strokeStyle = 'rgba(200,220,210,.12)'; ctx.lineWidth = Math.max(1, 1.2 * k);
+    for (let lo = -180; lo <= 540; lo += 15) { const x = X(lo); if (x < -2 || x > cw + 2) continue; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
+    for (let la = -90; la <= 90; la += 15) { const y = Y(la); if (y < 0 || y > ch) continue; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(220,190,120,.25)'; ctx.setLineDash([10 * k, 8 * k]);
+    const ye = Y(0); ctx.beginPath(); ctx.moveTo(0, ye); ctx.lineTo(cw, ye); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(200,225,220,.22)'; ctx.font = `italic 700 ${Math.round(34 * k * (P.globe ? 1.4 : 1))}px ${SERIF}`; ctx.textAlign = 'center';
+    for (const [n, lo, la] of OCEANS) for (const off of [-cw, 0, cw]) ctx.fillText(n, X(lo) + off, Y(la));
+  }
+  const offs = [-cw, 0, cw];
+  if (WORLD) {
+    for (const f of WORLD) {
+      const c = cat(f.properties.name, d);
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      ctx.beginPath(); for (const off of offs) tracePolys(ctx, polys, X, Y, off);
+      ctx.fillStyle = flat ? FLAT[c] : (c === 'axisOcc' ? hatch(ctx, k) : FILL[c]);
+      ctx.fill();
+      if (!flat) { ctx.strokeStyle = 'rgba(30,24,16,.55)'; ctx.lineWidth = Math.max(.6, 1.3 * k); ctx.stroke(); }
+    }
+  } else if (!flat) {
+    ctx.fillStyle = '#cbbd98'; ctx.font = `700 ${40 * k}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('（世界地圖資料需要網路連線才能載入）', cw / 2, ch / 2);
+  }
+  // 日軍在中國佔領區
+  if (d < T('1945-08-15')) {
+    const occ = [MANCHUKUO]; if (d >= T('1937-11-15')) occ.push(CHINA_OCC);
+    ctx.beginPath(); for (const off of offs) tracePolys(ctx, occ.map(r => [r]), X, Y, off);
+    ctx.fillStyle = flat ? FLAT.axisOcc : hatch(ctx, k); ctx.fill();
+    if (!flat) { ctx.strokeStyle = 'rgba(143,47,36,.9)'; ctx.setLineDash([6 * k, 4 * k]); ctx.lineWidth = 2 * k; ctx.stroke(); ctx.setLineDash([]); }
+  }
+  if (!flat && !P.globe) {
+    // 城市
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const [n, lo, la] of CITIES) {
+      const x = X(lonU(lo) + LON0), y = Y(la);
+      ctx.fillStyle = '#1a1410'; ctx.beginPath(); ctx.arc(x, y, 4.2 * k, 0, 7); ctx.fill();
+      ctx.fillStyle = '#f5e7c0'; ctx.beginPath(); ctx.arc(x, y, 2.4 * k, 0, 7); ctx.fill();
+      ctx.font = `700 ${Math.round(17 * k)}px ${FONT}`; ctx.lineWidth = 4 * k; ctx.strokeStyle = 'rgba(20,16,10,.85)'; ctx.strokeText(n, x + 6 * k, y); ctx.fillStyle = '#f7ecd0'; ctx.fillText(n, x + 6 * k, y);
+    }
+    // 日軍佔領區說明
+    if (d < T('1945-08-15') && d >= T('1937-11-15')) { ctx.font = `700 ${Math.round(18 * k)}px ${FONT}`; ctx.fillStyle = '#ffe2c8'; ctx.strokeStyle = 'rgba(40,10,6,.9)'; ctx.lineWidth = 4 * k; const x = X(113), y = Y(36); ctx.strokeText('日軍佔領區(概略)', x, y); ctx.fillText('日軍佔領區(概略)', x, y); }
+    // 標題框
+    const bx = X(-112), by = Y(-36), bw = 640 * k, bh = 120 * k;
+    ctx.fillStyle = 'rgba(235,222,190,.92)'; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = '#5a4520'; ctx.lineWidth = 4 * k; ctx.strokeRect(bx + 6 * k, by + 6 * k, bw - 12 * k, bh - 12 * k);
+    ctx.fillStyle = '#2a1f10'; ctx.textAlign = 'center'; ctx.font = `900 ${Math.round(36 * k)}px ${SERIF}`; ctx.fillText('第二次世界大戰形勢圖', bx + bw / 2, by + 44 * k);
+    ctx.font = `700 ${Math.round(28 * k)}px ${SERIF}`; ctx.fillText(ev ? ev.dateLabel : '', bx + bw / 2, by + 88 * k);
+    // 指北針
+    const cx = X(-150 + 360), cy = Y(-38), r = 60 * k;
+    ctx.strokeStyle = 'rgba(235,222,190,.7)'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(235,222,190,.85)'; ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx + r * .22, cy); ctx.lineTo(cx, cy + r * 1.25); ctx.lineTo(cx - r * .22, cy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8f2f24'; ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx + r * .22, cy); ctx.lineTo(cx - r * .22, cy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(235,222,190,.9)'; ctx.font = `700 ${Math.round(28 * k)}px ${SERIF}`; ctx.fillText('北', cx, cy - r * 1.55);
+    // 邊框暈影
+    const vg = ctx.createRadialGradient(cw / 2, ch / 2, ch * .3, cw / 2, ch / 2, cw * .62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,12,4,.38)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   事件資料（教學內容）
+   ============================================================ */
+const EVENTS = [
+  { d: '1937-07-07', th: '亞洲', title: '盧溝橋事變', place: '中國・北平近郊盧溝橋', loc: [116.2, 39.85], view: 4.2, boom: 1,
+    text: '日軍在北平西南的盧溝橋附近與中國守軍爆發衝突，中國隨即展開全面抗戰。8月淞滬會戰爆發，12月首都南京失陷，日軍犯下南京大屠殺。亞洲戰場比歐洲早兩年開打，中國長期牽制了大量日軍。',
+    impact: '中日全面戰爭開始；國民政府其後遷都重慶，展開長期抗戰。', q: '有人主張第二次世界大戰應該從 1937 年算起，你認為理由是什麼？',
+    arrows: [[123.5, 41.8, 116.6, 40.0, 'ax'], [129.5, 32.2, 121.8, 31.3, 'ax']], tanks: [[116.8, 39.6, 'ax'], [117.3, 39.2, 'ax']],
+    planes: [[130.5, 33.2, 121.5, 31.2, 'ax']], ships: [[129.5, 31.5, 122.3, 31.0, 'ax']] },
+  { d: '1939-09-01', th: '歐洲', title: '德國入侵波蘭', place: '波蘭', loc: [19.5, 52.2], view: 3.2, boom: 1, alarm: 1,
+    text: '德軍以「閃電戰」——裝甲部隊、機械化步兵與俯衝轟炸機密切協同——迅速突破波蘭防線。9月3日英、法對德宣戰，歐洲大戰爆發。9月17日，蘇聯依《德蘇互不侵犯條約》的秘密議定書從東方進軍，波蘭遭德蘇瓜分。',
+    impact: '英、法對德宣戰，第二次世界大戰在歐洲全面展開。', q: '「閃電戰」為什麼能在幾週內擊潰波蘭？',
+    arrows: [[13.4, 52.5, 20.3, 52.3, 'ax'], [18.5, 54.4, 20.5, 52.6, 'ax'], [18.0, 49.6, 20.6, 51.6, 'ax'], [30.5, 53, 24.5, 52.5, 'su']],
+    tanks: [[20.0, 52.1, 'ax'], [19.6, 51.7, 'ax'], [20.4, 52.9, 'ax']], planes: [[13.4, 52.5, 21, 52.2, 'ax'], [14.5, 51, 20, 51.5, 'ax']] },
+  { d: '1940-04-09', th: '歐洲', title: '入侵丹麥與挪威', place: '北歐', loc: [9, 59], view: 4,
+    text: '「威瑟堡行動」：德軍同時進攻丹麥與挪威。丹麥數小時內投降，挪威在英法援軍協助下抵抗約兩個月。德國藉此確保瑞典鐵礦砂經挪威港口的運輸路線，並取得面向北大西洋的海軍基地。',
+    impact: '「假戰」時期結束；5月10日英國首相改由邱吉爾接任。', q: '北歐的港口與鐵礦，對德國的戰爭機器為什麼這麼重要？',
+    arrows: [[10, 54, 10.5, 56.5, 'ax'], [10, 54.5, 10.7, 59.8, 'ax'], [8.5, 55, 5.3, 60.4, 'ax']],
+    ships: [[9, 54.6, 5.3, 60.3, 'ax'], [10, 54.4, 10.6, 59.6, 'ax'], [-3, 58.5, 5, 62.5, 'al']], planes: [[10, 54, 10.7, 59.9, 'ax']] },
+  { d: '1940-05-26', th: '歐洲', title: '敦克爾克大撤退', place: '法國・敦克爾克', loc: [2.38, 51.03], view: 3, boom: 1,
+    text: '5月10日德軍進攻荷、比、盧，主力裝甲部隊穿越被認為難以通行的亞爾丁森林，繞過法國的馬其諾防線，把英法聯軍包圍在海岸。5月26日至6月4日，英國動員軍艦與大量民間小船，從敦克爾克撤出約33.8萬名士兵。',
+    impact: '保住了英軍主力，成為英國能繼續抵抗的關鍵。', q: '耗資龐大的馬其諾防線，為什麼沒有發揮預期作用？',
+    arrows: [[7, 50.2, 3.5, 50.3, 'ax'], [6.5, 49.7, 1.8, 50.2, 'ax'], [6, 52, 4.5, 51.6, 'ax']], tanks: [[3.4, 50.4, 'ax'], [2.4, 50.4, 'ax'], [4.2, 50.8, 'ax']],
+    ships: [[2.38, 51.1, 1.33, 51.12, 'al'], [2.6, 51.15, 1.4, 51.2, 'al'], [2.2, 51.08, 1.2, 51.0, 'al']], planes: [[6, 50.8, 2.4, 51.0, 'ax']] },
+  { d: '1940-06-22', th: '歐洲', title: '法國投降', place: '法國・巴黎／貢比涅', loc: [2.35, 48.86], view: 3.6,
+    text: '6月14日德軍開進巴黎。6月22日，法國在貢比涅森林簽署停戰協定：北部與大西洋沿岸由德軍佔領，南部成立以貝當為首、與德國合作的維琪政權。戴高樂在倫敦透過廣播號召「自由法國」繼續抗戰。',
+    impact: '西歐大陸淪陷，英國孤軍奮戰；義大利已於6月10日對英法宣戰。', q: '法國為什麼會在短短六週內戰敗？',
+    arrows: [[4, 50, 2.4, 49, 'ax'], [5, 49.2, 4.5, 46.5, 'ax']], tanks: [[2.3, 48.7, 'ax'], [3, 48.4, 'ax']] },
+  { d: '1940-07-10', th: '歐洲', title: '不列顛空戰', place: '英國・英吉利海峽上空', loc: [-0.5, 51.3], view: 3.4, boom: 1, alarm: 1, siren: 1, radar: 1,
+    text: '德國空軍企圖消滅英國皇家空軍、奪取制空權，為登陸英國的「海獅行動」做準備。英國依靠沿海的雷達網與戰鬥機指揮系統（就像這間戰情室的標圖桌），能及早發現來襲機群並調度攔截。9月起德軍改為夜間轟炸倫敦等城市，稱為「倫敦大轟炸」。',
+    impact: '德國首次在戰略上受挫，「海獅行動」被無限期擱置。', q: '雷達與標圖桌，怎麼幫助數量較少的英國戰機以寡擊眾？',
+    planes: [[4.5, 50.8, -0.12, 51.5, 'ax'], [3.5, 50.2, -1.4, 50.9, 'ax'], [5, 51.5, 0.3, 52, 'ax'], [1.2, 50.9, -0.1, 51.5, 'ax'], [-1.5, 52.3, 0.8, 51.2, 'al'], [-0.5, 52.8, 1.5, 51, 'al'], [-2, 51.6, -0.2, 50.8, 'al']] },
+  { d: '1940-09-27', th: '全球', title: '德義日三國同盟', place: '德國・柏林', loc: [13.4, 52.5], view: 12,
+    text: '德國、義大利、日本在柏林簽署《三國同盟條約》，承認彼此在歐洲與東亞建立「新秩序」的主導地位，並約定若遭受目前尚未參戰的國家攻擊（實際上指美國），將互相援助。其後匈牙利、羅馬尼亞、保加利亞等國陸續加入。',
+    impact: '「軸心國」陣營正式成形，歐、亞兩個戰場連成一體。', q: '日本和德國相距遙遠，結盟對雙方各有什麼好處與限制？',
+    links: [[13.4, 52.5, 12.5, 41.9], [13.4, 52.5, 139.7, 35.7], [12.5, 41.9, 139.7, 35.7]] },
+  { d: '1941-03-11', th: '大西洋', title: '美國通過《租借法案》', place: '美國・華盛頓', loc: [-50, 45], view: 9, radar: 1,
+    text: '美國國會通過《租借法案》，授權總統以出借或租賃方式，把武器、糧食與物資提供給英國、中國、蘇聯等國，總額超過約500億美元。美國因此被稱為「民主國家的兵工廠」。同時，德國U艇在大西洋以「狼群戰術」攻擊盟國船團。',
+    impact: '美國雖然尚未正式參戰，已在經濟上全面支持反軸心陣營。', q: '為什麼說二戰也是一場「工業與後勤」的戰爭？看看右上角的飛機產量。',
+    ships: [[-74, 40.5, -4.5, 53.5, 'al'], [-70, 42, -6, 55, 'al'], [-66, 44.5, -5, 57, 'al'], [-60, 47, 33, 69, 'al'], [-35, 52, -40, 55, 'ax', 'sub'], [-25, 46, -30, 49, 'ax', 'sub']] },
+  { d: '1941-06-22', th: '歐洲', title: '巴巴羅薩行動', place: '蘇聯西部', loc: [31, 54], view: 6.5, boom: 1, alarm: 1,
+    text: '德國撕毀《德蘇互不侵犯條約》，以約300萬兵力分北、中、南三個集團軍進攻蘇聯，初期包圍殲滅大批蘇軍，並圍困列寧格勒近900天。12月德軍逼近莫斯科，卻因嚴冬、補給線過長與蘇軍反攻而功敗垂成。',
+    impact: '東線成為二戰規模最大、傷亡最慘重的戰場；蘇聯加入反軸心陣營。', q: '拿破崙與希特勒進攻俄國都失敗了，有哪些共同因素？',
+    arrows: [[21, 54.7, 30.3, 59.9, 'ax'], [23.5, 52.1, 37.3, 55.6, 'ax'], [24, 50.2, 30.5, 50.45, 'ax'], [30.5, 50.4, 36.2, 50, 'ax']],
+    tanks: [[30, 54.5, 'ax'], [33, 55, 'ax'], [28, 50.6, 'ax'], [29, 58.5, 'ax']], planes: [[23, 52, 30, 54, 'ax']] },
+  { d: '1941-12-07', th: '太平洋', title: '珍珠港事件', place: '美國・夏威夷珍珠港', loc: [-157.95, 21.35], view: 5, boom: 1, alarm: 1, siren: 1,
+    text: '12月7日（夏威夷時間）清晨，日本海軍航空母艦機動部隊偷襲美國太平洋艦隊基地珍珠港，擊沉或重創多艘戰艦，約2,400名美國人死亡。隔日美國對日宣戰；12月11日德、義對美宣戰。日軍同時南進，攻擊香港、馬來亞、菲律賓等地。',
+    impact: '美國全面參戰，戰爭擴大為真正的「世界」大戰；中華民國也正式對日、德、義宣戰。', q: '日本為什麼選擇偷襲美國？這個決定的長遠後果是什麼？',
+    arrows: [[141, 36, -160, 29.5, 'ax']], ships: [[-158.5, 29.5, -158.2, 27.5, 'ax', 'carrier'], [-157, 29.8, -157, 27.8, 'ax', 'carrier'], [-157.97, 21.36, -157.93, 21.37, 'al']],
+    planes: [[-158.3, 27.5, -157.95, 21.4, 'ax'], [-157, 27.8, -157.9, 21.3, 'ax'], [-159, 27.3, -158, 21.4, 'ax']] },
+  { d: '1942-01-20', th: '歐洲', title: '萬湖會議與猶太大屠殺', place: '德國柏林萬湖／波蘭奧斯威辛', loc: [19.2, 50.03], view: 3.6, mood: 'sad',
+    text: '納粹高層在柏林郊區萬湖舉行會議，協調對歐洲猶太人的所謂「最終解決方案」。奧斯威辛—比克瑙等滅絕營以工業化方式進行種族屠殺，約600萬猶太人遇害；羅姆人、身心障礙者、政治犯等也遭到迫害與殺害。',
+    impact: '「種族滅絕」成為戰後國際法的重要概念，紐倫堡大審追究「違反人道罪」。', q: '一般民眾為什麼會對迫害保持沉默？今天我們如何防止歧視與仇恨擴大？',
+    links: [[13.17, 52.43, 19.2, 50.03]] },
+  { d: '1942-06-04', th: '太平洋', title: '中途島海戰', place: '太平洋・中途島', loc: [-177.4, 28.2], view: 5.5, boom: 1,
+    text: '美軍情報單位破譯日本海軍密碼，預先得知日軍將攻擊中途島。6月4日，美軍艦載機擊沉日本4艘主力航空母艦，美軍則損失航艦約克鎮號。日本從此失去太平洋的攻勢主動權。',
+    impact: '太平洋戰爭的轉捩點；美軍其後以「跳島戰術」逐步逼近日本。', q: '情報與密碼破譯在這場海戰中扮演了什麼角色？',
+    ships: [[172, 32, -178.5, 30, 'ax', 'carrier'], [173, 31, -179.5, 29.4, 'ax', 'carrier'], [-170, 33, -173.5, 31, 'al', 'carrier'], [-171, 32, -174.5, 30.3, 'al', 'carrier']],
+    planes: [[-173.5, 31, -178.5, 29.9, 'al'], [-174.5, 30.3, -179.3, 29.4, 'al'], [-178.5, 30, -177.4, 28.2, 'ax']] },
+  { d: '1942-08-23', th: '歐洲', title: '史達林格勒戰役', place: '蘇聯・史達林格勒（今伏爾加格勒）', loc: [44.5, 48.7], view: 4, boom: 1, alarm: 1,
+    text: '德軍為奪取高加索油田，向伏爾加河畔的史達林格勒進攻，雙方在廢墟中逐街逐屋巷戰。11月蘇軍發動「天王星行動」，從南北兩翼反包圍德軍；1943年2月2日，德國第6軍團殘部約9萬人投降。全役雙方傷亡估計約200萬人。',
+    impact: '東線戰局的轉捩點，德軍從此由攻轉守。', q: '為什麼一座城市會成為雙方不惜代價爭奪的象徵？',
+    arrows: [[37, 49.5, 44.2, 48.8, 'ax'], [39, 51, 43.4, 48.4, 'su'], [47, 46.6, 43.9, 48.4, 'su']], tanks: [[44.1, 48.8, 'ax'], [43.2, 48.3, 'su'], [44.6, 47.9, 'su']],
+    planes: [[38, 49, 44.5, 48.7, 'ax']] },
+  { d: '1942-10-23', th: '北非', title: '阿拉曼戰役與火炬行動', place: '埃及・阿拉曼／北非', loc: [20, 32], view: 8, boom: 1,
+    text: '英國第8軍團在蒙哥馬利指揮下，於埃及阿拉曼擊敗由「沙漠之狐」隆美爾率領的德義聯軍。11月8日，美英聯軍發動「火炬行動」登陸摩洛哥與阿爾及利亞，東西夾擊。1943年5月，約25萬軸心軍在突尼西亞投降。',
+    impact: '確保蘇伊士運河與中東石油，北非成為盟軍反攻歐洲的跳板。', q: '邱吉爾稱這場勝利或許是「開始的結束」，你怎麼理解？',
+    arrows: [[29.5, 30.8, 23.5, 32.1, 'al'], [23.5, 32.1, 13.2, 32.9, 'al'], [-6.5, 34.5, 9.5, 36.5, 'al']], tanks: [[28.5, 30.9, 'al'], [28.2, 30.6, 'ax'], [27.8, 30.9, 'ax']],
+    ships: [[-10, 36, -7.6, 33.6, 'al'], [-2, 37.5, 0.6, 35.8, 'al'], [2, 38.5, 3.05, 36.8, 'al']] },
+  { d: '1943-07-05', th: '歐洲', title: '庫斯克會戰與義大利投降', place: '蘇聯・庫斯克／義大利西西里', loc: [26, 46], view: 9, boom: 1,
+    text: '德軍在庫斯克突出部發動「堡壘行動」，雙方投入數千輛坦克，是史上規模最大的裝甲會戰之一。德軍攻勢受挫後，東線主動權完全轉入蘇軍手中。7月10日盟軍登陸西西里，墨索里尼垮台；9月8日義大利宣布投降，德軍隨即佔領義大利北部。',
+    impact: '軸心國開始全面退守，「歐洲堡壘」出現破口。', q: '比較史達林格勒與庫斯克：一個是城市巷戰，一個是坦克會戰，各有什麼特色？',
+    arrows: [[36.5, 52.5, 31, 51, 'su'], [37, 51, 32, 49.5, 'su'], [14, 35.5, 14.3, 37.3, 'al'], [15.5, 38, 15.5, 40.5, 'al']],
+    tanks: [[36, 51.9, 'ax'], [36.4, 51.4, 'su'], [36.9, 52.1, 'su'], [35.7, 51.5, 'ax']], ships: [[12, 34.5, 14.2, 36.8, 'al'], [15, 34.5, 15.2, 36.8, 'al']] },
+  { d: '1943-11-22', th: '全球', title: '開羅會議', place: '埃及・開羅（其後德黑蘭會議）', loc: [31.24, 30.04], view: 8,
+    text: '美國總統羅斯福、英國首相邱吉爾與中華民國國民政府主席蔣中正在開羅會談。會後發表的《開羅宣言》新聞公報表示：三國將持續作戰直到日本無條件投降，並稱日本自中國取得的東北、臺灣、澎湖等地應歸還中華民國。隨後羅斯福、邱吉爾與史達林舉行德黑蘭會議，議定開闢歐洲第二戰場。',
+    impact: '中國首次以「四強」之一身分參與盟國最高層會議；這份宣言的性質與法律效力，至今仍有不同詮釋。', q: '一份「新聞公報」和正式「條約」有什麼差別？為什麼會引起討論？',
+    links: [[31.24, 30.04, 51.39, 35.69]], planes: [[31.24, 30.04, 51.39, 35.69, 'al']] },
+  { d: '1944-06-06', th: '歐洲', title: '諾曼第登陸', place: '法國・諾曼第', loc: [-0.6, 49.35], view: 3.2, boom: 1,
+    text: '「霸王行動」D日：約15.6萬名美、英、加等國盟軍，在數千艘船艦與上萬架次飛機支援下，橫渡英吉利海峽登陸法國諾曼第的五個海灘。盟軍事先以假情報讓德軍誤判登陸地點在加萊。8月25日巴黎解放。',
+    impact: '西線第二戰場正式開闢，德國陷入東西兩面作戰。', q: '為什麼氣象預報與欺敵情報對這次登陸如此關鍵？',
+    ships: [[-1.2, 50.7, -1.0, 49.45, 'al'], [-0.6, 50.7, -0.5, 49.4, 'al'], [0, 50.7, -0.2, 49.38, 'al'], [-1.6, 50.6, -1.25, 49.45, 'al'], [0.4, 50.7, 0.1, 49.35, 'al']],
+    planes: [[-1, 51, -0.4, 49.2, 'al'], [0.2, 51.2, -0.8, 49.1, 'al'], [-1.8, 51, -1.3, 49.3, 'al']],
+    arrows: [[-0.6, 49.3, 2.3, 48.9, 'al'], [-1.3, 49.2, -1.6, 48.3, 'al']], tanks: [[-0.7, 49.25, 'al'], [-0.3, 49.2, 'al']] },
+  { d: '1944-10-20', th: '太平洋', title: '雷伊泰灣海戰', place: '菲律賓・雷伊泰灣', loc: [125, 10.8], view: 5, boom: 1,
+    text: '美軍麥克阿瑟部隊登陸菲律賓雷伊泰島，日本聯合艦隊傾巢而出企圖反擊，卻在史上規模最大的海戰之一中遭到重創，從此失去艦隊作戰能力。日軍在此役首次有組織地出動「神風特攻隊」自殺攻擊。',
+    impact: '日本的海上交通線被切斷，南洋石油等資源難以運回本土。', q: '「神風特攻」反映出當時日本怎樣的戰爭處境與思想動員？',
+    ships: [[129, 11, 125.6, 11, 'al', 'carrier'], [128.5, 9.5, 125.4, 10.2, 'al'], [121, 13, 124.5, 12.4, 'ax'], [118, 8, 124.8, 10.4, 'ax']],
+    planes: [[127, 11.5, 124.2, 12.2, 'al'], [121.5, 15, 125, 11, 'ax']] },
+  { d: '1945-02-04', th: '全球', title: '雅爾達會議', place: '克里米亞・雅爾達', loc: [34.16, 44.5], view: 4.5,
+    text: '羅斯福、邱吉爾、史達林在克里米亞的雅爾達會面，決定戰後德國由美、英、法、蘇分區佔領，並籌組聯合國；蘇聯承諾在歐戰結束後三個月內對日參戰。會中另有涉及中國東北權益與外蒙古現狀的秘密協定，事前並未取得中華民國同意。',
+    impact: '奠定戰後東西方勢力範圍的基礎，也埋下「冷戰」的伏筆。', q: '大國在其他國家缺席時決定其權益，你怎麼看這樣的國際政治？',
+    links: [[34.16, 44.5, 13.4, 52.5], [34.16, 44.5, 125, 45]] },
+  { d: '1945-05-08', th: '歐洲', title: '柏林陷落・歐戰結束', place: '德國・柏林', loc: [13.4, 52.5], view: 4, boom: 1, mood: 'victory',
+    text: '蘇軍於4月攻入柏林，雙方激烈巷戰；美、蘇部隊4月25日在易北河會師。4月30日希特勒在地堡中自殺。5月7日德國在法國蘭斯簽署無條件投降書，5月8日生效，成為「歐戰勝利紀念日」（V-E Day）。',
+    impact: '納粹政權覆滅，德國遭四國分區佔領；歐洲戰事結束，但亞洲戰火仍在延燒。', q: '歐戰結束後，盟國之間的合作為什麼開始出現裂痕？',
+    arrows: [[19, 52.3, 13.7, 52.5, 'su'], [18, 50.5, 13.9, 52.2, 'su'], [7.5, 51.3, 11.6, 52.1, 'al'], [9, 49.5, 12.3, 51]], tanks: [[14, 52.5, 'su'], [13.8, 52.3, 'su'], [11.7, 52.1, 'al']],
+    planes: [[19, 52, 13.5, 52.6, 'su']] },
+  { d: '1945-08-06', th: '亞洲', title: '廣島、長崎原子彈', place: '日本・廣島、長崎', loc: [131.5, 33.8], view: 4.5, nuke: 1, alarm: 1, siren: 1, mood: 'sad',
+    text: '7月26日《波茨坦宣言》要求日本無條件投降。8月6日美軍在廣島投下原子彈；8月8日蘇聯對日宣戰並進攻中國東北；8月9日長崎遭第二顆原子彈轟炸。至1945年底，兩市死亡人數估計合計約13萬至22萬人，倖存者長年承受輻射傷害。',
+    impact: '人類首次在戰爭中使用核子武器，世界進入「核子時代」。', q: '使用原子彈是否真的「縮短戰爭、減少傷亡」？試從不同立場思考。',
+    planes: [[145.6, 15, 132.45, 34.4, 'al'], [145.7, 15, 129.87, 32.75, 'al']],
+    arrows: [[127, 48, 125.5, 44.5, 'su'], [117, 48, 122.5, 43.5, 'su'], [133, 44, 128.8, 44.5, 'su']] },
+  { d: '1945-08-15', th: '亞洲', title: '日本宣布投降', place: '日本・東京灣', loc: [139.75, 35.4], view: 4, mood: 'victory',
+    text: '8月15日，日本昭和天皇以廣播發表「終戰詔書」，宣布接受《波茨坦宣言》。9月2日，日本代表在停泊於東京灣的美國密蘇里號戰艦上簽署降伏文書，第二次世界大戰正式結束。9月9日中國戰區受降典禮在南京舉行，10月25日臺灣地區受降典禮在臺北公會堂（今中山堂）舉行。',
+    impact: '亞洲殖民秩序瓦解，朝鮮半島、東南亞與臺灣的政治局勢隨之巨變。', q: '「終戰」「光復」「戰敗」——不同的人為什麼用不同的詞來描述 1945 年？',
+    ships: [[139.8, 34.9, 139.75, 35.3, 'al'], [140.2, 34.8, 139.95, 35.2, 'al', 'carrier']] },
+  { d: '1945-10-24', th: '全球', title: '聯合國成立', place: '美國・紐約（總部）', loc: [-74, 40.75], view: 13, mood: 'victory',
+    text: '《聯合國憲章》生效，聯合國正式成立，以維護國際和平與安全為宗旨；中華民國、美、英、法、蘇為安理會常任理事國。二戰估計造成約7,000萬至8,500萬人死亡，其中平民佔多數。紐倫堡與東京審判追究戰爭罪行，「人權」與「集體安全」成為戰後國際秩序的重要價值。',
+    impact: '戰後形成美蘇兩極對立，世界進入「冷戰」時期。', q: '從二戰的歷史中，你認為人類最重要的教訓是什麼？' },
+];
+EVENTS.forEach((e, i) => { e.t = T(e.d); const [y, m, dd] = e.d.split('-'); e.dateLabel = `${y}年${+m}月${+dd}日`; e.i = i; });
+const THEATRE_COLOR = { '亞洲': '#d8823a', '歐洲': '#c8452f', '太平洋': '#3fa3b8', '大西洋': '#4f7fd0', '北非': '#d8b45a', '全球': '#a98fd0' };
+const SIDE_COLOR = { ax: 0xd23b2a, al: 0x3d86d6, su: 0xe0a030 };
+const UNIT_COLOR = { ax: 0x5a2a22, al: 0x2b4568, su: 0x7a5a22 };
+const AC = { 年: [1939, 1940, 1941, 1942, 1943, 1944, 1945], 美國: [2141, 6086, 19433, 47836, 85898, 96318, 46001], 英國: [7940, 15049, 20094, 23672, 26263, 26461, 12070], 蘇聯: [10382, 10565, 15735, 25436, 34900, 40300, 20900], 德國: [8295, 10247, 11776, 15409, 28807, 39807, 7540], 日本: [4467, 4768, 5088, 8861, 16693, 28180, 11066] };
+const AC_COL = { 美國: '#3f7bbd', 英國: '#6aa0d8', 蘇聯: '#e0a030', 德國: '#c8452f', 日本: '#e07a5a' };
+
+/* ============================================================
+   房間：地板、牆、窗、天花板
+   ============================================================ */
+const RX = 22, RZB = -14, RZF = 28, RH = 17;
+function woodTex() {
+  const { c, ctx, t } = canvasTex(512, 512);
+  for (let i = 0; i < 8; i++) { const h = 28 + Math.random() * 8; ctx.fillStyle = `hsl(28,${35 + Math.random() * 10}%,${18 + Math.random() * 7}%)`; ctx.fillRect(0, i * 64, 512, 64);
+    for (let k = 0; k < 40; k++) { ctx.strokeStyle = `rgba(0,0,0,${Math.random() * .12})`; ctx.beginPath(); const y = i * 64 + Math.random() * 64; ctx.moveTo(0, y); ctx.bezierCurveTo(170, y + 3, 340, y - 3, 512, y); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, i * 64, 512, 2); const off = (i % 2) * 256 + 120; ctx.fillRect(off % 512, i * 64, 2, 64); void h; }
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 7); t.anisotropy = MAXANI; return t;
+}
+function wallTex() {
+  const { c, ctx, t } = canvasTex(512, 512);
+  ctx.fillStyle = '#6f6a58'; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 3000; i++) { ctx.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,255,255'},${Math.random() * .05})`; ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
+  ctx.fillStyle = '#2e3a2c'; ctx.fillRect(0, 380, 512, 132); ctx.fillStyle = '#1c1f17'; ctx.fillRect(0, 372, 512, 10);
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); return t;
+}
+const floorMat = M(0xffffff, { map: woodTex(), roughness: .7 });
+const floor = mesh(new THREE.PlaneGeometry(RX * 2, RZF - RZB), floorMat, 0, 0, (RZF + RZB) / 2); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+const wallMat = M(0xffffff, { map: wallTex(), roughness: .95 });
+const wallMatSolid = M(0x6f6a58, { roughness: .95 });
+// 左右牆與前牆（單面朝內）
+function wallPlane(w, x, z, ry) { const m = mesh(new THREE.PlaneGeometry(w, RH), wallMat, x, RH / 2, z); m.rotation.y = ry; m.castShadow = false; return m; }
+wallPlane(RZF - RZB, -RX, (RZF + RZB) / 2, Math.PI / 2);
+wallPlane(RZF - RZB, RX, (RZF + RZB) / 2, -Math.PI / 2);
+wallPlane(RX * 2, 0, RZF, Math.PI);
+// 後牆（有三扇窗）
+const WIN = [-10, 0, 10], WW = 4.4, WY0 = 2.6, WY1 = 5.8;
+mesh(Bx(RX * 2, WY0, .4), wallMatSolid, 0, WY0 / 2, RZB - .2);
+mesh(Bx(RX * 2, RH - WY1, .4), wallMatSolid, 0, (RH + WY1) / 2, RZB - .2);
+{ const edges = [-RX, ...WIN.flatMap(x => [x - WW / 2, x + WW / 2]), RX];
+  for (let i = 0; i < edges.length; i += 2) { const a = edges[i], b = edges[i + 1]; mesh(Bx(b - a, WY1 - WY0, .4), wallMatSolid, (a + b) / 2, (WY0 + WY1) / 2, RZB - .2); } }
+mesh(Bx(RX * 2, 1.25, .06), M(0x2e3a2c), 0, .62, RZB + .02);
+const frameMat = M(0x2a2118, { roughness: .6 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x8fa6b8, transparent: true, opacity: .12, roughness: .05, metalness: 0, depthWrite: false });
+const tapeMat = M(0xd8ccb0, { roughness: 1, transparent: true, opacity: .75 });
+for (const x of WIN) {
+  const z = RZB - .2;
+  mesh(Bx(WW + .2, .16, .5), frameMat, x, WY0, z); mesh(Bx(WW + .2, .16, .5), frameMat, x, WY1, z);
+  mesh(Bx(.12, WY1 - WY0, .3), frameMat, x, (WY0 + WY1) / 2, z); mesh(Bx(WW, .08, .3), frameMat, x, (WY0 + WY1) / 2, z);
+  const g = mesh(new THREE.PlaneGeometry(WW, WY1 - WY0), glassMat, x, (WY0 + WY1) / 2, z, scene, false);
+  // 防爆膠帶（米字）
+  for (const sx of [-1, 1]) { const len = Math.hypot(WW / 2, WY1 - WY0); const tp = mesh(new THREE.PlaneGeometry(len, .07), tapeMat, x + sx * WW / 4, (WY0 + WY1) / 2, z + .03, scene, false); tp.rotation.z = Math.atan2(WY1 - WY0, WW / 2) * sx; const tp2 = tp.clone(); tp2.rotation.z = -tp.rotation.z; scene.add(tp2); }
+  void g;
+}
+// 天花板與樑
+const ceil = mesh(new THREE.PlaneGeometry(RX * 2, RZF - RZB), M(0x3c3a33, { roughness: 1 }), 0, RH, (RZF + RZB) / 2); ceil.rotation.x = Math.PI / 2; ceil.castShadow = false;
+for (let x = -18; x <= 18; x += 6) mesh(Bx(.5, .5, RZF - RZB), M(0x3a2c1e), x, RH - .25, (RZF + RZB) / 2);
+// 柱
+for (const [x, z] of [[-RX + .4, RZB + .4], [RX - .4, RZB + .4], [-RX + .4, RZF - .4], [RX - .4, RZF - .4]]) mesh(Bx(.8, RH, .8), M(0x5d574a), x, RH / 2, z);
+
+/* 戶外：夜空、城市剪影、探照燈 */
+{
+  const sky = mesh(new THREE.PlaneGeometry(200, 60), new THREE.MeshBasicMaterial({ color: 0x0c1424 }), 0, 20, -70, scene, false);
+  void sky;
+  const stars = new THREE.BufferGeometry(); const sp = [];
+  for (let i = 0; i < 400; i++) sp.push((Math.random() - .5) * 160, 6 + Math.random() * 40, -66 + Math.random() * 4);
+  stars.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  scene.add(new THREE.Points(stars, new THREE.PointsMaterial({ color: 0xcfd8ff, size: .18, fog: false })));
+  const moon = mesh(Sp(2.2), new THREE.MeshBasicMaterial({ color: 0xe8e2c8, fog: false }), -18, 26, -65, scene, false); void moon;
+  mesh(new THREE.PlaneGeometry(200, 60), M(0x0d0f0d), 0, -.01, -45, scene, false).rotation.x = -Math.PI / 2;
+  const { c, ctx, t } = canvasTex(128, 256);
+  ctx.fillStyle = '#121418'; ctx.fillRect(0, 0, 128, 256);
+  for (let y = 8; y < 256; y += 16) for (let x = 8; x < 128; x += 16) { if (Math.random() < .06) { ctx.fillStyle = '#d9a64a'; ctx.fillRect(x, y, 7, 9); } else { ctx.fillStyle = '#1b1e24'; ctx.fillRect(x, y, 7, 9); } }
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  for (let i = 0; i < 34; i++) {
+    const w = 3 + Math.random() * 6, h = 4 + Math.random() * 16, x = -60 + i * 3.6 + Math.random() * 2, z = -26 - Math.random() * 22;
+    const tex = t.clone(); tex.repeat.set(w / 4, h / 8); tex.needsUpdate = true;
+    const m = mesh(Bx(w, h, 4), new THREE.MeshStandardMaterial({ color: 0x8a8f98, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .6, roughness: 1 }), x, h / 2, z, scene, false);
+    if (Math.random() < .25) { mesh(Cy(.3, .4, 3), M(0x222), x, h + 1.5, z, scene, false); }
+    void m;
+  }
+}
+const searchlights = [];
+for (const [x, z, ph] of [[-22, -32, 0], [6, -38, 2], [26, -30, 4]]) {
+  const geo = new THREE.ConeGeometry(2.2, 50, 24, 1, true); geo.translate(0, -25, 0);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: .07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  const pivot = new THREE.Group(); pivot.position.set(x, .5, z); pivot.add(m); m.rotation.x = Math.PI; scene.add(pivot);
+  searchlights.push({ pivot, ph });
+}
+
+/* ============================================================
+   燈光
+   ============================================================ */
+const hemi = new THREE.HemisphereLight(0x9fb0c8, 0x2a2015, .5); scene.add(hemi);
+const amb = new THREE.AmbientLight(0x403528, .55); scene.add(amb);
+const moonLight = new THREE.DirectionalLight(0x6f86b8, .35); moonLight.position.set(-10, 20, -40); scene.add(moonLight);
+const lamps = [];
+for (const x of [-8, 0, 8]) {
+  const sl = new THREE.SpotLight(0xffd9a0, 260, 26, Math.PI / 3.4, .8, 1.25);
+  sl.position.set(x, 7.2, 0); sl.target.position.set(x, 0, 0); scene.add(sl); scene.add(sl.target);
+  sl.castShadow = !isSmall || x === 0; sl.shadow.mapSize.set(1024, 1024); sl.shadow.bias = -.0004; sl.shadow.camera.near = 1; sl.shadow.camera.far = 14;
+  // 吊燈造型
+  const shade = mesh(new THREE.ConeGeometry(.75, .55, 24, 1, true), M(0x2f3a2c, { side: THREE.DoubleSide, metalness: .4, roughness: .5 }), x, 7.35, 0);
+  const bulb = mesh(Sp(.16), new THREE.MeshStandardMaterial({ color: 0xfff1cf, emissive: 0xffd28a, emissiveIntensity: 3 }), x, 7.18, 0, scene, false);
+  const cord = mesh(Cy(.015, .015, RH - 7.6, 6), M(0x111111), x, (RH + 7.6) / 2, 0, scene, false);
+  lamps.push({ sl, shade, bulb, cord, base: 260 });
+}
+const wallLights = [];
+for (const [x, z, ry] of [[-RX + .3, -8, Math.PI / 2], [-RX + .3, 8, Math.PI / 2], [RX - .3, -8, -Math.PI / 2], [RX - .3, 8, -Math.PI / 2]]) {
+  const p = new THREE.PointLight(0xffc986, 30, 16, 1.4); p.position.set(x + Math.sign(-x) * .4, 6.3, z); scene.add(p);
+  mesh(Sp(.12), new THREE.MeshStandardMaterial({ color: 0xfff1cf, emissive: 0xffc070, emissiveIntensity: 2 }), x + Math.sign(-x) * .2, 6.3, z, scene, false);
+  wallLights.push(p); void ry;
+}
+// 爆炸閃光共用光源
+const flashLight = new THREE.PointLight(0xff9a40, 0, 4, 2); scene.add(flashLight);
+
+/* ============================================================
+   標圖桌與地圖貼圖
+   ============================================================ */
+const woodDark = M(0x3b2516, { roughness: .55 });
+mesh(Bx(MAP_W + 1.2, .18, MAP_H + 1.2), woodDark, 0, TABLE_Y - .09, 0);
+mesh(Bx(MAP_W + 1.5, .12, .25), woodDark, 0, TABLE_Y + .02, MAP_H / 2 + .62);
+mesh(Bx(MAP_W + 1.5, .12, .25), woodDark, 0, TABLE_Y + .02, -MAP_H / 2 - .62);
+mesh(Bx(.25, .12, MAP_H + 1.5), woodDark, MAP_W / 2 + .62, TABLE_Y + .02, 0);
+mesh(Bx(.25, .12, MAP_H + 1.5), woodDark, -MAP_W / 2 - .62, TABLE_Y + .02, 0);
+mesh(Bx(MAP_W, .7, MAP_H), M(0x24170e), 0, .45, 0);
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(Bx(.4, 1, .4), woodDark, sx * (MAP_W / 2 + .2), .5, sz * (MAP_H / 2 + .2));
+const MAPW_PX = isSmall ? 2400 : 3600, MAPH_PX = Math.round(MAPW_PX * (LATN - LATS) / 360);
+const mapCT = canvasTex(MAPW_PX, MAPH_PX); mapCT.t.anisotropy = MAXANI;
+const PROJ = { lon0: LON0, latN: LATN, latS: LATS };
+const mapMesh = mesh(new THREE.PlaneGeometry(MAP_W, MAP_H), new THREE.MeshStandardMaterial({ map: mapCT.t, roughness: .78, metalness: 0 }), 0, TABLE_Y + .004, 0);
+mapMesh.rotation.x = -Math.PI / 2; mapMesh.castShadow = false;
+// 面積統計用小畫布
+const cntC = document.createElement('canvas'); cntC.width = 720; cntC.height = 270; const cntX = cntC.getContext('2d', { willReadFrequently: true });
+function computeShares(d) {
+  drawWorld(cntX, 720, 270, PROJ, d, true);
+  const data = cntX.getImageData(0, 0, 720, 270).data; const tal = { axis: 0, axisOcc: 0, allies: 0, alliedOcc: 0, ussr: 0, neutral: 0 };
+  const keys = Object.keys(FLAT).map(k => [k, parseInt(FLAT[k].slice(1, 3), 16), parseInt(FLAT[k].slice(3, 5), 16), parseInt(FLAT[k].slice(5, 7), 16)]);
+  for (let y = 0; y < 270; y++) { const lat = LATN - (y + .5) / 270 * (LATN - LATS); const w = Math.cos(lat * Math.PI / 180);
+    for (let x = 0; x < 720; x++) { const i = (y * 720 + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2]; if (r + g + b === 0) continue;
+      for (const [k, kr, kg, kb] of keys) if (Math.abs(r - kr) < 10 && Math.abs(g - kg) < 10 && Math.abs(b - kb) < 10) { tal[k] += w; break; } } }
+  const land = Object.values(tal).reduce((a, b) => a + b, 0) || 1;
+  return { axis: (tal.axis + tal.axisOcc) / land, allies: (tal.allies + tal.alliedOcc) / land, ussr: tal.ussr / land, neutral: tal.neutral / land };
+}
+
+/* ============================================================
+   小型地標建築（放在地圖上）
+   ============================================================ */
+const landmarkLabels = [];
+function textSprite(txt, { size = 44, color = '#f3e6c4', bg = 'rgba(20,18,14,.78)', h = .1 } = {}) {
+  const c = document.createElement('canvas'); const x = c.getContext('2d'); x.font = `700 ${size}px ${FONT}`;
+  const w = Math.ceil(x.measureText(txt).width) + size; c.width = w; c.height = Math.round(size * 1.5);
+  x.font = `700 ${size}px ${FONT}`; x.fillStyle = bg; rrect(x, 0, 0, w, c.height, size * .35); x.fill();
+  x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, c.height / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(h * w / c.height, h, 1); return s;
+}
+function landmark(lon, lat, name, build) {
+  const g = new THREE.Group(); g.position.copy(mapPos(lon, lat)); build(g); g.scale.setScalar(.9); scene.add(g);
+  const s = textSprite(name, { h: .075 }); s.position.set(0, .42, 0); g.add(s); landmarkLabels.push(s); return g;
+}
+const stone = M(0xb9ad8f, { roughness: .9 }), brick = M(0x8a3a2a), iron = M(0x3a3a38, { metalness: .6, roughness: .4 }), copper = M(0x6fa58f, { metalness: .3, roughness: .5 }), gold = M(0xd8b45a, { metalness: .7, roughness: .3 });
+landmark(-0.12, 51.5, '倫敦・大笨鐘', g => { mesh(Bx(.035, .22, .035), stone, 0, .11, 0, g); mesh(new THREE.ConeGeometry(.03, .07, 4), copper, 0, .255, 0, g).rotation.y = Math.PI / 4; mesh(Bx(.04, .03, .04), gold, 0, .19, 0, g); });
+landmark(2.35, 48.86, '巴黎・艾菲爾鐵塔', g => { mesh(new THREE.ConeGeometry(.045, .2, 4), iron, 0, .1, 0, g).rotation.y = Math.PI / 4; mesh(Cy(.003, .006, .1, 6), iron, 0, .25, 0, g); });
+landmark(13.4, 52.52, '柏林', g => { mesh(Bx(.11, .045, .07), stone, 0, .022, 0, g); mesh(new THREE.SphereGeometry(.028, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0x777), 0, .045, 0, g); });
+landmark(37.6, 55.75, '莫斯科・克里姆林宮', g => { mesh(Bx(.12, .03, .02), brick, 0, .015, .04, g); mesh(Bx(.03, .13, .03), brick, 0, .065, 0, g); mesh(new THREE.ConeGeometry(.022, .06, 8), M(0x2d6b3a), 0, .16, 0, g); mesh(Sp(.022), gold, .05, .05, -.02, g); mesh(Cy(.016, .016, .04), stone, .05, .02, -.02, g); });
+landmark(12.5, 41.9, '羅馬', g => { mesh(Cy(.04, .045, .03, 16), stone, 0, .015, 0, g); mesh(new THREE.SphereGeometry(.034, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0x9aa4a0), 0, .03, 0, g); });
+landmark(139.7, 35.68, '東京', g => { for (let i = 0; i < 3; i++) { mesh(Bx(.05 - i * .01, .025, .05 - i * .01), M(0x7a2a1e), 0, .013 + i * .04, 0, g); mesh(new THREE.ConeGeometry(.05 - i * .009, .02, 4), M(0x2a2a2a), 0, .035 + i * .04, 0, g).rotation.y = Math.PI / 4; } });
+landmark(-77.04, 38.9, '華盛頓', g => { mesh(Bx(.13, .03, .05), M(0xeeeeea), 0, .015, 0, g); mesh(Cy(.022, .024, .03, 16), M(0xeeeeea), 0, .045, 0, g); mesh(new THREE.SphereGeometry(.022, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xf4f4f0), 0, .06, 0, g); });
+landmark(106.55, 29.56, '重慶（戰時陪都）', g => { mesh(Bx(.1, .025, .06), M(0x6a6a60), 0, .012, 0, g); mesh(Bx(.04, .05, .04), M(0x8a4030), 0, .05, 0, g); mesh(new THREE.ConeGeometry(.04, .025, 4), M(0x30302a), 0, .088, 0, g).rotation.y = Math.PI / 4; });
+const smokeSources = [];
+landmark(-83, 42.3, '美國工業區（底特律）', g => { mesh(Bx(.12, .04, .07), brick, 0, .02, 0, g); for (const x of [-.03, .02]) { mesh(Cy(.008, .01, .12), brick, x, .08, -.02, g); smokeSources.push({ g, x, y: .14, z: -.02 }); } });
+landmark(60.6, 56.8, '蘇聯烏拉山工業區', g => { mesh(Bx(.12, .04, .07), M(0x6b5a4a), 0, .02, 0, g); mesh(Cy(.008, .01, .12), brick, .03, .08, 0, g); smokeSources.push({ g, x: .03, y: .14, z: 0 }); });
+landmark(-157.95, 21.35, '珍珠港海軍基地', g => { mesh(Bx(.1, .012, .03), M(0x8a8a80), 0, .006, .03, g); mesh(Cy(.006, .006, .06, 6), iron, .04, .03, -.01, g); });
+landmark(31.24, 30.04, '開羅', g => { mesh(new THREE.ConeGeometry(.05, .07, 4), M(0xd8c08a), 0, .035, 0, g); mesh(new THREE.ConeGeometry(.03, .045, 4), M(0xd8c08a), .06, .022, .03, g); });
+
+/* 煙霧粒子 */
+const smokeMat = new THREE.MeshStandardMaterial({ color: 0x6a6660, transparent: true, opacity: .5, depthWrite: false, roughness: 1 });
+const smokes = [];
+for (const s of smokeSources) for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(Sp(.012, 8, 6), smokeMat.clone()); s.g.add(m); smokes.push({ m, s, t: i / 6 }); }
+
+/* ============================================================
+   事件圖釘（點擊跳到事件）
+   ============================================================ */
+const clickables = [];
+function clickable(obj, fn, tip) { obj.traverse(o => { if (o.isMesh) { o.userData.onClick = fn; o.userData.tip = tip; clickables.push(o); } }); }
+const pins = [];
+EVENTS.forEach((ev, i) => {
+  const g = new THREE.Group(); g.position.copy(mapPos(ev.loc[0], ev.loc[1]));
+  const col = new THREE.Color(THEATRE_COLOR[ev.th]);
+  mesh(Cy(.004, .004, .12, 6), M(0xbbbbbb, { metalness: .8, roughness: .3 }), 0, .06, 0, g);
+  const head = mesh(Sp(.022), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .3, roughness: .4 }), 0, .125, 0, g);
+  scene.add(g); pins.push({ g, head });
+  clickable(g, () => { goEvent(i, true); }, `${ev.dateLabel} ${ev.title}`);
+});
+
+/* ============================================================
+   事件視覺：箭頭、部隊、飛機、船艦、爆炸
+   ============================================================ */
+const evGroup = new THREE.Group(); scene.add(evGroup);
+let evUpdaters = [];
+function disposeGroup(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map && m.map.isCanvasTexture) m.map.dispose(); m.dispose(); }); } }); g.clear(); }
+
+function makeArrow(a, b, side, delay) {
+  const col = SIDE_COLOR[side || 'al'];
+  const p1 = mapPos(a[0], a[1], .03), p2 = mapPos(b[0], b[1], .03);
+  const len = p1.distanceTo(p2); const mid = p1.clone().lerp(p2, .5); mid.y += Math.min(1.5, len * .28) + .04;
+  const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+  const r = clamp(len * .018, .012, .06);
+  const geo = new THREE.TubeGeometry(curve, 48, r, 8, false); geo.setDrawRange(0, 0);
+  const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .55, roughness: .4, transparent: true, opacity: .92 });
+  const tube = new THREE.Mesh(geo, mat); evGroup.add(tube);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(r * 2.6, r * 7, 12), mat); evGroup.add(head); head.visible = false;
+  const up = new V3(0, 1, 0);
+  evUpdaters.push((t) => {
+    const p = clamp((t - delay) / 1.8, 0, 1); const e = ease(p);
+    geo.setDrawRange(0, Math.floor(e * 48) * 48);
+    head.visible = p > 0; const u = Math.max(.001, e); head.position.copy(curve.getPointAt(u)); head.quaternion.setFromUnitVectors(up, curve.getTangentAt(u).normalize());
+    mat.emissiveIntensity = .45 + Math.sin(t * 4) * .15;
+  });
+}
+function makeLink(a, b) {
+  const p1 = mapPos(a[0], a[1], .05), p2 = mapPos(b[0], b[1], .05); const len = p1.distanceTo(p2);
+  const mid = p1.clone().lerp(p2, .5); mid.y += Math.min(3, len * .25);
+  const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+  const pts = curve.getPoints(80); const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: 0xffd27a, dashSize: .12, gapSize: .08, transparent: true, opacity: .95 })); line.computeLineDistances(); evGroup.add(line);
+  const dot = new THREE.Mesh(Sp(.05), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); evGroup.add(dot);
+  evUpdaters.push(t => { dot.position.copy(curve.getPointAt((t * .25) % 1)); line.material.dashOffset = -t * .3; });
+}
+function makeTank(side) {
+  const g = new THREE.Group(); const m = M(UNIT_COLOR[side], { roughness: .6, metalness: .3 }); const dk = M(0x1a1a18);
+  mesh(Bx(.06, .022, .09), m, 0, .02, 0, g); mesh(Bx(.016, .022, .095), dk, .033, .013, 0, g); mesh(Bx(.016, .022, .095), dk, -.033, .013, 0, g);
+  const tur = new THREE.Group(); tur.position.y = .038; g.add(tur); mesh(Cy(.02, .022, .018, 12), m, 0, 0, 0, tur);
+  const barrel = mesh(Cy(.004, .004, .065, 6), m, 0, 0, .04, tur); barrel.rotation.x = Math.PI / 2;
+  const flag = mesh(Bx(.001, .018, .026), new THREE.MeshStandardMaterial({ color: SIDE_COLOR[side], emissive: SIDE_COLOR[side], emissiveIntensity: .4 }), 0, .03, -.01, tur);
+  mesh(Cy(.001, .001, .04, 4), dk, 0, .02, -.022, tur); flag.position.set(0, .03, -.035);
+  g.scale.setScalar(1.4); g.userData.turret = tur; return g;
+}
+function makePlane(side) {
+  const g = new THREE.Group(); const m = M(UNIT_COLOR[side] + 0x101010, { metalness: .5, roughness: .4 });
+  const f = mesh(Cy(.013, .007, .17, 8), m, 0, 0, 0, g); f.rotation.x = Math.PI / 2;
+  mesh(Bx(.22, .006, .04), m, 0, 0, .01, g); mesh(Bx(.075, .005, .025), m, 0, 0, -.075, g); mesh(Bx(.004, .03, .025), m, 0, .015, -.075, g);
+  const rnd = new THREE.MeshStandardMaterial({ color: SIDE_COLOR[side], emissive: SIDE_COLOR[side], emissiveIntensity: .6 });
+  mesh(Cy(.012, .012, .007, 12), rnd, .08, .004, .01, g); mesh(Cy(.012, .012, .007, 12), rnd, -.08, .004, .01, g);
+  const prop = mesh(Bx(.07, .004, .003), M(0x222222), 0, 0, .088, g); g.userData.prop = prop;
+  g.scale.setScalar(1.25); return g;
+}
+function makeShip(side, type) {
+  const g = new THREE.Group(); const m = M(type === 'sub' ? 0x2a2c2c : (side === 'ax' ? 0x55524c : 0x5d6670), { roughness: .6, metalness: .3 });
+  if (type === 'carrier') { mesh(Bx(.06, .02, .26), m, 0, .01, 0, g); mesh(Bx(.07, .006, .28), M(0x6b5a40), 0, .023, 0, g); mesh(Bx(.014, .04, .04), m, .03, .045, .02, g); }
+  else if (type === 'sub') { const h = mesh(Cy(.014, .014, .18, 10), m, 0, .006, 0, g); h.rotation.x = Math.PI / 2; mesh(Bx(.01, .02, .03), m, 0, .02, .01, g); }
+  else { mesh(Bx(.045, .02, .2), m, 0, .01, 0, g); const bow = mesh(new THREE.ConeGeometry(.032, .06, 4), m, 0, .01, .125, g); bow.rotation.x = Math.PI / 2; bow.scale.set(1, 1, .5);
+    mesh(Bx(.03, .03, .05), m, 0, .035, -.01, g); mesh(Cy(.008, .009, .035, 8), M(0x222), 0, .065, -.04, g);
+    const tur = mesh(Cy(.01, .011, .01, 8), m, 0, .025, .06, g); void tur; }
+  const fl = mesh(Bx(.001, .016, .024), new THREE.MeshStandardMaterial({ color: SIDE_COLOR[side], emissive: SIDE_COLOR[side], emissiveIntensity: .5 }), 0, .085, -.06, g);
+  mesh(Cy(.001, .001, .05, 4), M(0x222), 0, .06, -.075, g); fl.position.z = -.087;
+  g.scale.setScalar(1.3); return g;
+}
+const boomGeo = Sp(1, 16, 12);
+function spawnBoom(pos, size = .12) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+  const m = new THREE.Mesh(boomGeo, mat); m.position.copy(pos); m.scale.setScalar(.01); evGroup.add(m);
+  const smoke = new THREE.Mesh(boomGeo, new THREE.MeshStandardMaterial({ color: 0x3a3530, transparent: true, opacity: .6, depthWrite: false })); smoke.position.copy(pos); smoke.scale.setScalar(.01); evGroup.add(smoke);
+  flashLight.position.copy(pos).add(new V3(0, .3, 0)); flashLight.intensity = 6; flashLight.distance = 3;
+  let life = 0;
+  const upd = (t, dt) => { life += dt; const p = life / 1.6; if (p >= 1) { m.visible = smoke.visible = false; return; }
+    m.scale.setScalar(size * (.3 + p * 1.2)); mat.opacity = 1 - p; mat.color.setHSL(.08 - p * .06, 1, .6 - p * .3);
+    smoke.scale.setScalar(size * (.2 + p * 1.6)); smoke.position.y = pos.y + p * size * 2; smoke.material.opacity = .55 * (1 - p); };
+  evUpdaters.push(upd);
+}
+
+function buildEvent(ev) {
+  disposeGroup(evGroup); evUpdaters = [];
+  const c = mapPos(ev.loc[0], ev.loc[1]);
+  // 脈衝光圈＋光柱
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 48), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.copy(c).add(new V3(0, .006, 0)); evGroup.add(ring);
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false });
+  const beam = new THREE.Mesh(Cy(.03, .06, 3, 12, 1, true), beamMat); beam.position.copy(c).add(new V3(0, 1.5, 0)); evGroup.add(beam);
+  const lbl = textSprite(ev.title, { h: .16, size: 52, color: '#ffe3a0' }); lbl.position.copy(c).add(new V3(0, .75, 0)); evGroup.add(lbl);
+  evUpdaters.push(t => { const p = (t * .6) % 1; ring.scale.setScalar(.05 + p * .45); ringMat.opacity = .9 * (1 - p); beamMat.opacity = .16 + Math.sin(t * 3) * .06; });
+
+  (ev.arrows || []).forEach((a, i) => makeArrow([a[0], a[1]], [a[2], a[3]], a[4], .3 + i * .45));
+  (ev.links || []).forEach(l => makeLink([l[0], l[1]], [l[2], l[3]]));
+  (ev.tanks || []).forEach(([lo, la, side], i) => {
+    const tk = makeTank(side); const p = mapPos(lo, la); tk.position.copy(p); evGroup.add(tk);
+    const heading = Math.atan2(c.x - p.x, c.z - p.z) + (side === 'ax' ? 0 : Math.PI * .1);
+    tk.rotation.y = heading + (i % 2 ? .4 : -.3);
+    evUpdaters.push(t => { tk.userData.turret.rotation.y = Math.sin(t * .8 + i) * .7; tk.position.y = p.y + Math.abs(Math.sin(t * 8 + i)) * .003; tk.scale.setScalar(1.4 * Math.min(1, t * 1.5)); });
+  });
+  (ev.ships || []).forEach(([lo1, la1, lo2, la2, side, type], i) => {
+    const sh = makeShip(side, type); const a = mapPos(lo1, la1), b = mapPos(lo2, la2); evGroup.add(sh);
+    const dir = b.clone().sub(a); const hd = Math.atan2(dir.x, dir.z); const dur = 9 + (i % 3) * 2;
+    evUpdaters.push(t => { const p = ((t + i * 1.7) % dur) / dur; sh.position.lerpVectors(a, b, ease(Math.min(1, p * 1.15))); sh.position.y += Math.sin(t * 2 + i) * .002 - (type === 'sub' ? .004 : 0); sh.rotation.set(Math.sin(t * 1.3 + i) * .04, hd, Math.sin(t * 1.7 + i) * .05); });
+  });
+  (ev.planes || []).forEach(([lo1, la1, lo2, la2, side], i) => {
+    for (let k = 0; k < 2; k++) {
+      const pl = makePlane(side); evGroup.add(pl); const a = mapPos(lo1, la1), b = mapPos(lo2, la2);
+      const off = new V3((k - .5) * .12, 0, (k - .5) * .1); a.add(off); b.add(off);
+      const dist = a.distanceTo(b); const dur = clamp(3 + dist * .9, 3, 9); const alt = .35 + Math.min(.8, dist * .12);
+      const prev = new V3();
+      evUpdaters.push(t => { const p = ((t + i * .9 + k * .6) % dur) / dur;
+        prev.copy(pl.position); pl.position.lerpVectors(a, b, p); pl.position.y = TABLE_Y + .05 + Math.sin(Math.PI * Math.min(1, p * 1.05)) * alt + .08;
+        const tgt = new V3().lerpVectors(a, b, Math.min(1, p + .01)); tgt.y = TABLE_Y + .05 + Math.sin(Math.PI * Math.min(1, (p + .01) * 1.05)) * alt + .08;
+        pl.lookAt(tgt); pl.rotateZ(Math.sin(t * 2 + i) * .15); pl.userData.prop.rotation.z += .9; pl.visible = p < .97; });
+    }
+  });
+  if (ev.boom) { let next = .8; const rad = ev.view > 6 ? .6 : .25;
+    evUpdaters.push((t) => { if (t > next) { next = t + 1.2 + Math.random() * 1.6; const p = c.clone().add(new V3((Math.random() - .5) * rad * 2, .02, (Math.random() - .5) * rad * 2)); spawnBoom(p, .06 + Math.random() * .06); sfx.boom(.4); } }); }
+  if (ev.nuke) {
+    for (const [lo, la, delay] of [[132.45, 34.39, 2.2], [129.87, 32.75, 6.2]]) {
+      const p = mapPos(lo, la); let fired = false;
+      const col = new THREE.Mesh(Cy(.025, .05, 1, 16), new THREE.MeshStandardMaterial({ color: 0x8a7a6a, emissive: 0xff7a30, emissiveIntensity: 1, transparent: true, opacity: .9 }));
+      const cap = new THREE.Mesh(Sp(.12, 20, 14), new THREE.MeshStandardMaterial({ color: 0x9a8a7a, emissive: 0xff8a40, emissiveIntensity: 1.5, transparent: true, opacity: .95 }));
+      cap.scale.set(1, .55, 1); col.visible = cap.visible = false; evGroup.add(col, cap);
+      evUpdaters.push(t => { if (t < delay) return; if (!fired) { fired = true; col.visible = cap.visible = true; $('#flash').style.transition = 'none'; $('#flash').style.opacity = .55; requestAnimationFrame(() => { $('#flash').style.transition = 'opacity 1.8s'; $('#flash').style.opacity = 0; }); flashLight.position.copy(p).add(new V3(0, .5, 0)); flashLight.intensity = 30; flashLight.distance = 8; sfx.boom(1.2); }
+        const k = clamp((t - delay) / 5, 0, 1); const h = .1 + ease(k) * .9;
+        col.scale.set(1, h, 1); col.position.copy(p).add(new V3(0, h / 2, 0)); cap.position.copy(p).add(new V3(0, h + .03, 0)); cap.scale.set(.4 + k * .9, (.4 + k * .9) * .55, .4 + k * .9);
+        cap.material.emissiveIntensity = col.material.emissiveIntensity = 1.6 * (1 - k) + .05; cap.rotation.y = t * .2; });
+    }
+  }
+}
+
+/* ============================================================
+   人物
+   ============================================================ */
+const people = [];
+const SKINS = [0xe0b08a, 0xd6a27a, 0xc68e64, 0xe6bf9a, 0xb67d58];
+class Person {
+  constructor(o) {
+    Object.assign(this, o); this.g = new THREE.Group(); this.g.position.set(o.x, 0, o.z); this.g.rotation.y = o.ry || 0; this.yaw = this.g.rotation.y;
+    const uni = M(o.uniform, { roughness: .85 }), skin = M(o.skin || SKINS[people.length % SKINS.length], { roughness: .7 }), dark = M(0x1a1714, { roughness: .5 }), belt = M(0x3a2a18, { roughness: .5 });
+    const seated = !!o.seated; const hipY = seated ? .52 : .92;
+    this.hipL = new THREE.Group(); this.hipR = new THREE.Group(); this.hipL.position.set(-.1, hipY, 0); this.hipR.position.set(.1, hipY, 0); this.g.add(this.hipL, this.hipR);
+    for (const h of [this.hipL, this.hipR]) { mesh(Bx(.15, .82, .18), o.skirt ? skin : uni, 0, -.41, 0, h); mesh(Bx(.16, .1, .26), dark, 0, -.84, .04, h); }
+    if (seated) { this.hipL.rotation.x = this.hipR.rotation.x = -Math.PI / 2; }
+    this.body = new THREE.Group(); this.body.position.y = hipY; this.g.add(this.body);
+    if (o.skirt) { const sk = mesh(new THREE.CylinderGeometry(.2, .27, .4, 14), uni, 0, -.18, 0, this.body); if (seated) sk.visible = false; }
+    mesh(Bx(.46, .6, .26), uni, 0, .3, 0, this.body); mesh(Bx(.47, .06, .27), belt, 0, .04, 0, this.body);
+    mesh(Bx(.1, .06, .02), M(0xd8b45a, { metalness: .6 }), .12, .48, .135, this.body);
+    mesh(Cy(.06, .07, .08, 10), skin, 0, .64, 0, this.body);
+    this.head = new THREE.Group(); this.head.position.set(0, .78, 0); this.body.add(this.head);
+    mesh(Sp(.13, 18, 14), skin, 0, 0, 0, this.head);
+    mesh(Sp(.018, 6, 6), dark, -.045, .02, .115, this.head); mesh(Sp(.018, 6, 6), dark, .045, .02, .115, this.head);
+    if (o.hat === 'helmet') { mesh(new THREE.SphereGeometry(.16, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(o.hatColor || 0x4a4f3a, { roughness: .6 }), 0, .02, 0, this.head); mesh(Cy(.2, .2, .015, 18), M(o.hatColor || 0x4a4f3a), 0, .03, 0, this.head); }
+    else if (o.hat === 'headset') { mesh(new THREE.TorusGeometry(.14, .012, 6, 16, Math.PI), dark, 0, .02, 0, this.head); mesh(Cy(.045, .045, .03, 12), dark, .14, 0, 0, this.head).rotation.z = Math.PI / 2; mesh(Cy(.045, .045, .03, 12), dark, -.14, 0, 0, this.head).rotation.z = Math.PI / 2; mesh(new THREE.SphereGeometry(.135, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), M(0x3a2a1a), 0, .02, -.01, this.head); }
+    else { mesh(Cy(.15, .13, .08, 18), M(o.hatColor || o.uniform), 0, .12, 0, this.head); mesh(Cy(.15, .15, .015, 18), dark, 0, .09, .04, this.head).scale.set(1, 1, .9); mesh(Bx(.06, .03, .01), M(0xd8b45a, { metalness: .7 }), 0, .13, .148, this.head); }
+    this.shL = new THREE.Group(); this.shR = new THREE.Group(); this.shL.position.set(-.29, .56, 0); this.shR.position.set(.29, .56, 0); this.body.add(this.shL, this.shR);
+    for (const s of [this.shL, this.shR]) { mesh(Bx(.12, .56, .13), uni, 0, -.27, 0, s); mesh(Sp(.06, 8, 6), skin, 0, -.58, 0, s); }
+    this.shL.rotation.z = -.08; this.shR.rotation.z = .08;
+    if (o.rake) { this.rake = new THREE.Group(); this.rake.position.set(0, -.58, 0); this.shR.add(this.rake); mesh(Cy(.012, .012, 1, 6), M(0x8a6a40), 0, 0, .5, this.rake).rotation.x = Math.PI / 2; this.rakeHead = mesh(Bx(.22, .03, .05), M(0x2a2118), 0, 0, 1, this.rake); this.rake.userData.len = 1; }
+    if (o.rifle) { const r = mesh(Cy(.015, .015, 1.0, 6), M(0x3a2a18), .05, -.15, -.12, this.shR); r.rotation.x = .15; }
+    if (o.clipboard) { mesh(Bx(.22, .3, .015), M(0x8a6a40), 0, -.5, .14, this.shL); mesh(Bx(.19, .24, .005), M(0xf0e8d6), 0, -.48, .15, this.shL); this.shL.rotation.x = -.9; }
+    scene.add(this.g);
+    clickable(this.g, () => this.talk(), `${o.name}（點我對話）`);
+    this.wave = 0; this.walkT = 0; this.line = 0; this.typing = 0; this.base = new V3(o.x, 0, o.z); this.walkTo = null;
+    people.push(this);
+  }
+  talk() {
+    const ev = EVENTS[state.idx]; const L = this.lines; const ln = L[this.line % L.length]; this.line++;
+    const txt = typeof ln === 'function' ? ln(ev) : ln;
+    showBubble(this, `${this.name}`, txt); this.wave = 2.4; sfx.blip(); if (this.onTalk) this.onTalk();
+  }
+  update(t, dt) {
+    const g = this.g;
+    // 走路
+    let moving = false;
+    if (this.walkTo) { const d = this.walkTo.clone().sub(g.position); d.y = 0; const dist = d.length();
+      if (dist > .06) { moving = true; const sp = Math.min(dist, (this.speed || 1.3) * dt); d.normalize(); g.position.addScaledVector(d, sp); this.yawTarget = Math.atan2(d.x, d.z); } else if (this.patrol) { this.pi = (this.pi + 1) % this.patrol.length; this.walkTo = this.patrol[this.pi].clone(); } }
+    if (moving) { this.walkT += dt * 7; this.hipL.rotation.x = Math.sin(this.walkT) * .45; this.hipR.rotation.x = -Math.sin(this.walkT) * .45; if (!this.rifle) { this.shL.rotation.x = -Math.sin(this.walkT) * .35; } this.body.position.y = (this.seated ? .52 : .92) + Math.abs(Math.cos(this.walkT)) * .025; }
+    else if (!this.seated) { this.hipL.rotation.x *= .85; this.hipR.rotation.x *= .85; this.body.position.y = .92 + Math.sin(t * 1.6 + this.x) * .006; }
+    // 轉向
+    if (this.wave > 0) { const cp = camera.position; this.yawTarget = Math.atan2(cp.x - g.position.x, cp.z - g.position.z); }
+    else if (!moving && this.watch && state.focus) { this.yawTarget = Math.atan2(state.focus.x - g.position.x, state.focus.z - g.position.z); }
+    if (this.yawTarget !== undefined && !this.seated) { let dy = this.yawTarget - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yaw += dy * Math.min(1, dt * 3); g.rotation.y = this.yaw; }
+    if (this.seated && this.wave > 0) { let dy = this.yawTarget - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.head.rotation.y = clamp(dy, -1, 1) * .8; } else if (this.seated) this.head.rotation.y *= .95;
+    // 手臂
+    if (this.wave > 0) { this.wave -= dt; this.shL.rotation.z = -.08; this.shR.rotation.x = -2.6; this.shR.rotation.z = .3 + Math.sin(t * 10) * .35; if (this.rake) this.rake.visible = false; }
+    else if (this.typing > 0 || this.typer) { const k = this.typer ? 1 : 0; void k; this.shL.rotation.x = -1.15 + Math.sin(t * 18) * .08; this.shR.rotation.x = -1.15 + Math.cos(t * 17) * .08; this.shR.rotation.z = .08; if (this.typing > 0) this.typing -= dt; }
+    else if (this.rake) { this.rake.visible = true; this.shR.rotation.z = .08;
+      if (!moving && state.focus && this.reach) { this.shR.rotation.x = lerp(this.shR.rotation.x, -1.25, dt * 3); const hp = new V3(); this.rake.getWorldPosition(hp); const tgt = state.focus.clone(); tgt.y = TABLE_Y + .06; const len = clamp(hp.distanceTo(tgt), .6, 5.2); this.rake.lookAt(tgt); this.rake.scale.z = lerp(this.rake.scale.z, len, dt * 3); this.rakeHead.scale.z = 1 / this.rake.scale.z; }
+      else { this.shR.rotation.x = lerp(this.shR.rotation.x, -.25, dt * 3); this.rake.rotation.set(-1.0, 0, 0); this.rake.scale.z = lerp(this.rake.scale.z, 1.6, dt * 3); this.rakeHead.scale.z = 1 / this.rake.scale.z; } }
+    else if (!this.clipboard) { this.shR.rotation.x = lerp(this.shR.rotation.x, moving ? Math.sin(this.walkT) * .35 : (this.pointing ? -1.3 : 0), dt * 4); this.shR.rotation.z = .08; if (this.pointing && !moving) this.pointing -= dt; }
+    else { this.shR.rotation.x = lerp(this.shR.rotation.x, -.2, dt * 3); }
+    // 頭部小動作
+    if (!this.seated) this.head.rotation.y = Math.sin(t * .5 + this.x) * .25;
+  }
+}
+
+/* 人物配置與台詞 */
+const OLIVE = 0x5b5a3c, KHAKI = 0x8a7a54, NAVY = 0x2a3550, AIRBLUE = 0x4a5a74, GREY = 0x5a5a58;
+const chief = new Person({ name: '參謀長', x: -13.5, z: .6, ry: Math.PI / 2, uniform: KHAKI, hatColor: 0x6a5a3a, watch: true,
+  lines: [ev => `現在的態勢是「${ev.title}」。${ev.impact}`, '各位，戰爭不只是戰場上的勝負，還包括情報、工業、後勤與民心。', ev => `思考題：${ev.q}`, '點地圖上的彩色圖釘，可以直接跳到那個事件。'] });
+const plotterN = new Person({ name: '標圖員（北側）', x: 0, z: -MAP_H / 2 - 1.1, ry: 0, uniform: AIRBLUE, skirt: true, rake: true, watch: true,
+  lines: ['我用長桿把部隊與飛機的標記推到最新位置。英國在不列顛空戰時就是這樣指揮作戰的。', ev => `我正在標出「${ev.place}」的最新情勢。`, '紅色箭頭是軸心國的攻勢，藍色是西方盟軍，金色是蘇軍。'] });
+const plotterS = new Person({ name: '標圖員（南側）', x: 0, z: MAP_H / 2 + 1.1, ry: Math.PI, uniform: AIRBLUE, skirt: true, rake: true, watch: true,
+  lines: ['地圖上的斜線區域是軸心國佔領或控制的地方，例如維琪法國、被佔領的中國東部。', ev => `${ev.dateLabel}的地圖已更新完成。`, '地圖的經度從美洲西岸畫到夏威夷東邊，這樣太平洋戰爭的路線才不會被切斷。'] });
+const intel = new Person({ name: '情報官', x: 9, z: MAP_H / 2 + 1.0, ry: Math.PI, uniform: OLIVE, clipboard: true, watch: true,
+  lines: ['英國在布萊切利園破譯德軍的「恩尼格瑪」密碼機，美國破譯日本海軍密碼，對大西洋與中途島戰局影響重大。', '諾曼第登陸前，盟軍用假部隊與假電報，讓德軍以為主攻方向在加萊。', ev => `最新情報：${ev.text.slice(0, 46)}……`] });
+const logi = new Person({ name: '後勤官', x: -8, z: -MAP_H / 2 - 1.0, ry: 0, uniform: KHAKI, watch: true,
+  lines: ['看左邊牆上的大螢幕：二戰中後期，美國一年能造出近十萬架飛機。', '戰爭是工業的競賽：石油、鋼鐵、橡膠與運輸船，往往比單場戰役更能決定勝負。', '《租借法案》讓美國的物資經大西洋、北極航線與伊朗走廊送往英國與蘇聯。'] });
+const weather = new Person({ name: '氣象官', x: 13.6, z: -.6, ry: -Math.PI / 2, uniform: NAVY, hatColor: 0x1e2538, watch: true,
+  lines: ['諾曼第登陸原定6月5日，因為暴風雨延後一天；氣象預報影響了整個戰局。', '1941年冬天的嚴寒，讓缺乏冬季裝備的德軍在莫斯科城下陷入困境。', '太平洋的颱風季也會影響艦隊的行動與登陸時機。'] });
+const radioOp = new Person({ name: '無線電通訊兵', x: 17.2, z: -9.2, ry: Math.PI / 2 + Math.PI, uniform: OLIVE, seated: true, hat: 'headset', typer: true,
+  lines: ['我正在收發摩斯電碼。點我一下，我會把今天的日期用電碼發出去。', '示波器上的波形，就是此刻戰情室裡的聲音。'], onTalk() { sfx.morse(EVENTS[state.idx].d.replace(/-/g, '')); } });
+const radarOp = new Person({ name: '雷達操作員', x: -17.2, z: -9.2, ry: Math.PI / 2, uniform: AIRBLUE, seated: true, skirt: true, hat: 'headset',
+  lines: ['雷達可以在敵機飛抵前就發現它們，為戰鬥機爭取起飛攔截的時間。', '螢幕上的光點就是飛機的回波；掃描線轉一圈會發出一次「乒」聲。'], onTalk() { radar.boost = 3; } });
+const sentry = new Person({ name: '衛兵', x: -6, z: 16, ry: 0, uniform: OLIVE, hat: 'helmet', rifle: true, speed: 1.1,
+  lines: ['戰情室是最高機密區域，閒雜人等不得進入！', '空襲警報響起時，所有人要立刻拉上遮光窗簾——這叫「燈火管制」。'] });
+sentry.patrol = [new V3(-10, 0, 20), new V3(10, 0, 20), new V3(14, 0, 12), new V3(-14, 0, 12)]; sentry.pi = 0; sentry.walkTo = sentry.patrol[0].clone();
+plotterN.reach = true; plotterS.reach = true;
+
+/* ============================================================
+   設備：雷達、無線電、儀表、大螢幕、時鐘、風扇、地球儀、電話、警報器、電傳打字機
+   ============================================================ */
+const metalDk = M(0x2c302a, { metalness: .5, roughness: .45 }), metalGr = M(0x4a5442, { metalness: .4, roughness: .5 }), bakelite = M(0x1a1512, { roughness: .35 });
+function chair(x, z, ry) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); mesh(Bx(.5, .06, .5), woodDark, 0, .48, 0, g); mesh(Bx(.5, .6, .06), woodDark, 0, .8, -.24, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(Bx(.05, .48, .05), woodDark, sx * .22, .24, sz * .22, g); return g; }
+
+// 雷達控制台
+const radar = (() => {
+  const g = new THREE.Group(); g.position.set(-18.6, 0, -9.2); g.rotation.y = Math.PI / 2; scene.add(g);
+  mesh(Bx(2.4, 1.0, 1.0), metalGr, 0, .5, 0, g); mesh(Bx(2.4, 1.3, .5), metalGr, 0, 1.6, -.28, g);
+  const ct = canvasTex(512, 512);
+  const scr = mesh(new THREE.CircleGeometry(.48, 48), new THREE.MeshBasicMaterial({ map: ct.t }), 0, 1.65, -.02, g, false);
+  mesh(new THREE.TorusGeometry(.5, .04, 8, 40), metalDk, 0, 1.65, -.02, g);
+  for (let i = 0; i < 5; i++) { const k = mesh(Cy(.05, .05, .05, 12), bakelite, -.9 + i * .45, 1.0, .35, g); k.rotation.x = Math.PI / 2 - .5; }
+  // 頂部旋轉天線
+  const ant = new THREE.Group(); ant.position.set(.8, 2.35, -.3); g.add(ant); mesh(Cy(.03, .03, .3), metalDk, 0, -.1, 0, ant);
+  mesh(Bx(.8, .2, .03), M(0x8a8f88, { metalness: .7, roughness: .3 }), 0, .1, 0, ant);
+  clickable(g, () => { radar.boost = 3; sfx.ping(); toast('雷達：偵測到不明機群！'); }, '雷達（點我掃描）');
+  return { g, ct, scr, ant, angle: 0, boost: 0, lastPing: 0, blips: [] };
+})();
+chair(-17.6, -9.2, -Math.PI / 2);
+// 無線電桌
+const radio = (() => {
+  const g = new THREE.Group(); g.position.set(18.6, 0, -9.2); g.rotation.y = -Math.PI / 2; scene.add(g);
+  mesh(Bx(2.6, .08, 1.1), woodDark, 0, .8, 0, g); for (const sx of [-1, 1]) mesh(Bx(.08, .8, 1), woodDark, sx * 1.25, .4, 0, g);
+  mesh(Bx(1.6, .9, .6), M(0x3a3a32, { metalness: .4, roughness: .5 }), 0, 1.3, -.2, g);
+  const ct = canvasTex(256, 160);
+  mesh(new THREE.PlaneGeometry(.6, .38), new THREE.MeshBasicMaterial({ map: ct.t }), -.35, 1.45, .102, g, false);
+  const knobs = []; for (let i = 0; i < 4; i++) { const k = mesh(Cy(.06, .06, .05, 14), bakelite, .2 + i * .17, 1.18, .12, g); k.rotation.x = Math.PI / 2; knobs.push(k); }
+  const dial = mesh(Cy(.13, .13, .02, 24), M(0xe8dcc0, { emissive: 0xffb050, emissiveIntensity: .35 }), .45, 1.5, .11, g); dial.rotation.x = Math.PI / 2;
+  const needle = mesh(Bx(.01, .12, .005), M(0xaa2222), .45, 1.5, .125, g);
+  // 電報鍵
+  mesh(Bx(.25, .03, .12), woodDark, .7, .86, .3, g); const key = mesh(Bx(.18, .015, .03), M(0xb08a40, { metalness: .7 }), .7, .9, .3, g);
+  // 天線
+  mesh(Cy(.01, .01, 1.4, 6), metalDk, .7, 2.4, -.4, g);
+  clickable(g, () => { sfx.morse(EVENTS[state.idx].d.replace(/-/g, '')); radioOp.typing = 3; toast('無線電：以摩斯電碼發送日期'); }, '無線電（點我發報）');
+  return { g, ct, knobs, needle, key };
+})();
+chair(17.6, -9.2, Math.PI / 2);
+// 電傳打字機
+const teletype = (() => {
+  const g = new THREE.Group(); g.position.set(19.5, 0, 6); g.rotation.y = -Math.PI / 2; scene.add(g);
+  mesh(Bx(1.6, .9, .9), metalGr, 0, .45, 0, g); mesh(Bx(1.2, .35, .7), M(0x3c4038, { metalness: .4 }), 0, 1.07, 0, g);
+  const carriage = mesh(Cy(.06, .06, 1.1, 12), bakelite, 0, 1.3, -.15, g); carriage.rotation.z = Math.PI / 2;
+  const ct = canvasTex(512, 512);
+  const paper = mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshStandardMaterial({ map: ct.t, roughness: 1, side: THREE.DoubleSide }), 0, 1.75, -.2, g, false); paper.rotation.x = -.2;
+  clickable(g, () => { teletype.chars = 0; toast('電傳打字機：重新列印戰報'); }, '電傳打字機（點我重印）');
+  return { g, ct, carriage, chars: 0, text: '', lastChars: -1 };
+})();
+// 讀報的情報人員站在電傳旁 → 用 intel 角色即可
+
+// 大螢幕（左牆）
+const screen = (() => {
+  const g = new THREE.Group(); g.position.set(-RX + .15, 4.3, -1); g.rotation.y = Math.PI / 2; scene.add(g);
+  mesh(Bx(9.6, 5.6, .2), M(0x1a1816, { metalness: .3 }), 0, 0, -.05, g);
+  const ct = canvasTex(1280, 720);
+  const m = mesh(new THREE.PlaneGeometry(9.2, 5.175), new THREE.MeshStandardMaterial({ map: ct.t, emissive: 0xffffff, emissiveMap: ct.t, emissiveIntensity: .85, roughness: .9 }), 0, 0, .06, g, false);
+  return { g, ct, m };
+})();
+// 儀表板（右牆）
+function makeGauge(parent, x, y, label, color) {
+  const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g);
+  const ct = canvasTex(256, 256); const c = ct.ctx;
+  c.fillStyle = '#efe4c6'; c.beginPath(); c.arc(128, 128, 124, 0, 7); c.fill();
+  c.strokeStyle = '#2a2118'; c.lineWidth = 3;
+  for (let i = 0; i <= 10; i++) { const a = (-225 + i * 27) * Math.PI / 180; const r1 = i % 5 ? 100 : 92; c.beginPath(); c.moveTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1); c.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); c.stroke();
+    if (i % 2 === 0) { c.fillStyle = '#2a2118'; c.font = `700 18px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i * 10), 128 + Math.cos(a) * 76, 128 + Math.sin(a) * 76); } }
+  c.strokeStyle = color; c.lineWidth = 8; c.beginPath(); c.arc(128, 128, 116, (-225 + 216) * Math.PI / 180, 45 * Math.PI / 180); c.stroke();
+  c.fillStyle = '#2a2118'; c.font = `700 22px ${FONT}`; c.textAlign = 'center'; c.fillText(label, 128, 190); c.font = `500 14px ${FONT}`; c.fillText('%', 128, 214);
+  mesh(new THREE.CircleGeometry(.62, 40), new THREE.MeshStandardMaterial({ map: ct.t, roughness: .6 }), 0, 0, .02, g, false);
+  mesh(new THREE.TorusGeometry(.64, .05, 10, 40), M(0xb08a40, { metalness: .8, roughness: .25 }), 0, 0, .03, g);
+  const nd = new THREE.Group(); nd.position.z = .05; g.add(nd); mesh(Bx(.025, .5, .01), M(0xaa1e1e), 0, .2, 0, nd, false); mesh(Cy(.04, .04, .03, 12), M(0x222), 0, 0, 0, nd).rotation.x = Math.PI / 2;
+  const glass = mesh(new THREE.CircleGeometry(.62, 40), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .08, roughness: 0 }), 0, 0, .07, g, false); void glass;
+  return { nd, v: 0, target: 0 };
+}
+const panel = (() => {
+  const g = new THREE.Group(); g.position.set(RX - .15, 0, -1); g.rotation.y = -Math.PI / 2; scene.add(g);
+  mesh(Bx(8.6, 4.6, .2), M(0x34392e, { metalness: .3, roughness: .6 }), 0, 4.2, -.05, g);
+  const title = textSprite('戰況儀表板', { h: .32, size: 56, bg: 'rgba(0,0,0,0)', color: '#e8d6a0' }); title.position.set(0, 6.15, .1); g.add(title);
+  const gauges = [makeGauge(g, -2.7, 4.9, '軸心控制', '#c8452f'), makeGauge(g, 0, 4.9, '同盟控制', '#3f7bbd'), makeGauge(g, 2.7, 4.9, '戰爭進程', '#d8b45a')];
+  for (const gg of gauges) gg.nd.parent.position.z = .1;
+  const ct = canvasTex(1024, 220);
+  mesh(new THREE.PlaneGeometry(7.4, 1.6), new THREE.MeshStandardMaterial({ map: ct.t, emissive: 0xffffff, emissiveMap: ct.t, emissiveIntensity: .5 }), 0, 2.95, .07, g, false);
+  // 指示燈
+  const lights = []; for (let i = 0; i < 8; i++) { const m = mesh(Sp(.07, 10, 8), new THREE.MeshStandardMaterial({ color: 0x331111, emissive: i % 3 ? 0x40ff60 : 0xff4030, emissiveIntensity: 0 }), -3.2 + i * .9, 2.0, .08, g, false); lights.push(m); }
+  return { g, gauges, ct, lights };
+})();
+// 警報燈與警報器
+const beacon = (() => {
+  const g = new THREE.Group(); g.position.set(RX - .4, 7.0, 6); scene.add(g);
+  mesh(Cy(.18, .2, .15, 16), metalDk, 0, 0, 0, g); const dome = mesh(Sp(.17, 16, 10), new THREE.MeshStandardMaterial({ color: 0x881111, emissive: 0xff2010, emissiveIntensity: 0, transparent: true, opacity: .85 }), 0, .14, 0, g);
+  const sl = new THREE.SpotLight(0xff2a10, 0, 30, Math.PI / 7, .5, 1); sl.position.set(0, .14, 0); g.add(sl); const tg = new THREE.Object3D(); g.add(tg); sl.target = tg;
+  const siren = new THREE.Group(); siren.position.set(0, -.6, -2.2); g.add(siren); mesh(Cy(.32, .32, .45, 20), M(0x6a6a5a, { metalness: .5 }), 0, 0, 0, siren).rotation.z = Math.PI / 2;
+  const rotor = new THREE.Group(); rotor.position.x = -.25; siren.add(rotor); for (let i = 0; i < 6; i++) { const b = mesh(Bx(.04, .5, .08), M(0x2a2a24), 0, 0, 0, rotor); b.rotation.x = i * Math.PI / 6; }
+  clickable(siren, () => { sfx.siren(4); beacon.on = 4; toast('空襲警報！'); }, '空襲警報器（點我）');
+  return { g, dome, sl, tg, rotor, on: 0 };
+})();
+// 時鐘（後牆）
+const clockObj = (() => {
+  const g = new THREE.Group(); g.position.set(0, 6.9, RZB + .05); scene.add(g);
+  const ct = canvasTex(256, 256); const c = ct.ctx; c.fillStyle = '#f0e6cc'; c.beginPath(); c.arc(128, 128, 126, 0, 7); c.fill();
+  c.fillStyle = '#1a1410'; c.font = `700 26px ${SERIF}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; c.fillText(String(i), 128 + Math.cos(a) * 98, 128 + Math.sin(a) * 98); }
+  mesh(new THREE.CircleGeometry(.6, 40), new THREE.MeshStandardMaterial({ map: ct.t }), 0, 0, .03, g, false);
+  mesh(new THREE.TorusGeometry(.62, .06, 10, 40), M(0x3a2418), 0, 0, .03, g);
+  const h = new THREE.Group(), mi = new THREE.Group(); h.position.z = .05; mi.position.z = .06; g.add(h, mi);
+  mesh(Bx(.04, .3, .01), M(0x111), 0, .13, 0, h, false); mesh(Bx(.025, .46, .01), M(0x111), 0, .2, 0, mi, false);
+  return { h, mi };
+})();
+// 吊扇
+const fans = [];
+for (const [x, z] of [[-13, 10], [13, 10], [-13, -8], [13, -8]]) {
+  const g = new THREE.Group(); g.position.set(x, 9.5, z); scene.add(g);
+  mesh(Cy(.02, .02, RH - 9.5, 6), metalDk, 0, (RH - 9.5) / 2, 0, g); mesh(Cy(.15, .12, .18, 14), metalDk, 0, .1, 0, g);
+  const blades = new THREE.Group(); g.add(blades); for (let i = 0; i < 4; i++) { const b = mesh(Bx(1.4, .02, .22), woodDark, .75, 0, 0, blades); const p = new THREE.Group(); p.rotation.y = i * Math.PI / 2; p.add(b); blades.add(p); b.rotation.x = .12; }
+  fans.push(blades); clickable(g, () => { blades.userData.boost = 4; }, '吊扇');
+}
+// 地球儀
+const globe = (() => {
+  const g = new THREE.Group(); g.position.set(-18.4, 0, 7); scene.add(g);
+  mesh(Bx(2.2, .08, 1.2), woodDark, 0, .9, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(Bx(.08, .9, .08), woodDark, sx * 1, .45, sz * .5, g);
+  mesh(Cy(.18, .25, .08, 18), M(0xb08a40, { metalness: .7, roughness: .3 }), 0, .98, 0, g); mesh(Cy(.025, .025, .25, 8), M(0xb08a40, { metalness: .7 }), 0, 1.12, 0, g);
+  const ct = canvasTex(1024, 512);
+  const tilt = new THREE.Group(); tilt.position.y = 1.62; tilt.rotation.z = .41; g.add(tilt);
+  const sph = mesh(Sp(.45, 48, 32), new THREE.MeshStandardMaterial({ map: ct.t, roughness: .5, metalness: .05 }), 0, 0, 0, tilt);
+  mesh(new THREE.TorusGeometry(.5, .015, 8, 48, Math.PI * 1.4), M(0xb08a40, { metalness: .8, roughness: .3 }), 0, 0, 0, tilt).rotation.z = -Math.PI * .2;
+  // 桌上檔案與燈
+  mesh(Bx(.5, .05, .35), M(0xc9b994), .65, .965, .1, g).rotation.y = .3; mesh(Bx(.5, .05, .35), M(0x8a6a40), .62, 1.0, .12, g).rotation.y = .1;
+  clickable(g, () => { globe.spin = 6; sfx.blip(); toast('地球儀：顯示當時的陣營分布'); }, '地球儀（點我旋轉）');
+  return { g, ct, sph, spin: 0 };
+})();
+// 電話（桌邊）
+const phone = (() => {
+  const g = new THREE.Group(); g.position.set(-12.2, TABLE_Y + .06, MAP_H / 2 + .55); scene.add(g);
+  mesh(Bx(.3, .12, .26), bakelite, 0, .06, 0, g); const dial = mesh(Cy(.08, .08, .02, 20), M(0xd8ccb0), 0, .13, .04, g); dial.rotation.x = -.6;
+  const hs = new THREE.Group(); hs.position.set(0, .16, -.06); g.add(hs); mesh(Bx(.34, .05, .06), bakelite, 0, 0, 0, hs); mesh(Bx(.07, .08, .08), bakelite, .15, -.02, 0, hs); mesh(Bx(.07, .08, .08), bakelite, -.15, -.02, 0, hs);
+  clickable(g, () => { const ev = EVENTS[state.idx]; showBubble(chief, '前線來電', `報告！${ev.place}傳來消息：${ev.impact}`); phone.ring = 0; sfx.blip(); }, '電話（點我接聽）');
+  return { g, hs, ring: 0 };
+})();
+// 其他道具：檔案櫃、沙包、海報、門
+for (let i = 0; i < 5; i++) { const x = -20.8, z = 12 + i * 1.1; const g = mesh(Bx(.9, 1.6, 1), M(0x4a5442, { metalness: .4, roughness: .5 }), x, .8, z); void g; for (let k = 0; k < 3; k++) mesh(Bx(.02, .3, .7), M(0x2a2e26), x + .46, .35 + k * .5, z, scene, false); mesh(Bx(.02, .04, .2), M(0xb08a40, { metalness: .8 }), x + .48, .5 + 0 * .5, z, scene, false); }
+const sandMat = M(0x8a7a5a, { roughness: 1 });
+for (let r = 0; r < 3; r++) for (let i = 0; i < 6 - r; i++) { const s = mesh(Cy(.32, .32, .9, 10), sandMat, -14 + i * .85 + r * .42, .22 + r * .38, RZF - .7); s.rotation.z = Math.PI / 2; s.scale.set(1, 1, .55); }
+mesh(Bx(2.4, 4.2, .1), M(0x3a2418), 3, 2.1, RZF - .06);
+function poster(x, y, z, ry, lines, bg, fg) {
+  const ct = canvasTex(400, 560); const c = ct.ctx; c.fillStyle = bg; c.fillRect(0, 0, 400, 560); c.strokeStyle = fg; c.lineWidth = 10; c.strokeRect(18, 18, 364, 524);
+  c.fillStyle = fg; c.textAlign = 'center'; c.font = `900 70px ${SERIF}`; lines.forEach((l, i) => c.fillText(l, 200, 150 + i * 100));
+  const m = mesh(new THREE.PlaneGeometry(1.6, 2.24), new THREE.MeshStandardMaterial({ map: ct.t, roughness: .9 }), x, y, z, scene, false); m.rotation.y = ry; return m;
+}
+poster(-RX + .05, 4.2, 9.5, Math.PI / 2, ['保守機密', '小心間諜', '人人有責'], '#7a2a1e', '#f0e0b8');
+poster(-RX + .05, 4.2, -11, Math.PI / 2, ['節約物資', '支援前線'], '#2a3a5a', '#f0e0b8');
+poster(RX - .05, 4.2, 10.5, -Math.PI / 2, ['燈火管制', '空襲避難'], '#2a2a26', '#e8c860');
+
+/* ============================================================
+   音訊（Tone.js）
+   ============================================================ */
+const A = { ready: false };
+let muted = true;
+async function initAudio() {
+  if (A.ready || !window.Tone) return;
+  await Tone.start();
+  A.master = new Tone.Volume(-4).toDestination();
+  A.wave = new Tone.Waveform(256); A.master.connect(A.wave);
+  A.rev = new Tone.Reverb({ decay: 5, wet: .32 }).connect(A.master);
+  A.pad = new Tone.PolySynth(Tone.FMSynth, { harmonicity: .5, modulationIndex: 1.5, oscillator: { type: 'sine' }, envelope: { attack: 2.5, decay: 1, sustain: .7, release: 4 }, modulationEnvelope: { attack: 2, sustain: .6, release: 3 }, volume: -26 }).connect(A.rev);
+  A.bass = new Tone.MonoSynth({ oscillator: { type: 'triangle' }, envelope: { attack: .5, decay: 1, sustain: .6, release: 2 }, filterEnvelope: { attack: .5, baseFrequency: 80, octaves: 1.5 }, volume: -22 }).connect(A.rev);
+  A.morse = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: .004, decay: 0, sustain: 1, release: .008 }, volume: -20 }).connect(A.master);
+  const pd = new Tone.FeedbackDelay('8n.', .35).connect(A.rev);
+  A.ping = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: .001, decay: .5, sustain: 0, release: .3 }, volume: -24 }).connect(pd);
+  A.click = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: .001, decay: .018, sustain: 0 }, volume: -30 }).connect(A.master);
+  const lp = new Tone.Filter(260, 'lowpass').connect(A.rev);
+  A.boom = new Tone.NoiseSynth({ noise: { type: 'brown' }, envelope: { attack: .005, decay: 1.6, sustain: 0, release: .4 }, volume: -6 }).connect(lp);
+  A.thud = new Tone.MembraneSynth({ pitchDecay: .08, octaves: 5, envelope: { attack: .001, decay: .8, sustain: 0 }, volume: -10 }).connect(A.rev);
+  A.drum = new Tone.MembraneSynth({ pitchDecay: .02, octaves: 2, envelope: { attack: .001, decay: .25, sustain: 0 }, volume: -18 }).connect(A.master);
+  A.snare = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: .001, decay: .09, sustain: 0 }, volume: -28 }).connect(new Tone.Filter(2500, 'bandpass').connect(A.master));
+  A.sirenF = new Tone.Filter(1400, 'lowpass').connect(A.rev);
+  A.sirenG = new Tone.Gain(0).connect(A.sirenF);
+  A.sirenO = new Tone.Oscillator(300, 'sawtooth').connect(A.sirenG); A.sirenO.start();
+  A.brass = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 3, spread: 18 }, envelope: { attack: .06, decay: .3, sustain: .6, release: 1.2 }, volume: -22 }).connect(new Tone.Filter(1800, 'lowpass').connect(A.rev));
+  A.blip = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: .002, decay: .12, sustain: 0, release: .1 }, volume: -20 }).connect(A.master);
+  A.ring = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: .005, decay: 0, sustain: 1, release: .02 }, volume: -30 }).connect(A.master);
+  // 背景和聲循環（低沉小調）
+  const chords = [['D3', 'A3', 'F4'], ['A#2', 'F3', 'D4'], ['G2', 'D3', 'A#3'], ['A2', 'E3', 'C#4']];
+  let ci = 0;
+  A.loop = new Tone.Loop(time => { const ch = chords[ci % 4]; A.pad.triggerAttackRelease(ch, '1m', time); A.bass.triggerAttackRelease(ch[0].replace(/\d/, m => m - 1), '1m', time); ci++; }, '1m');
+  Tone.Transport.bpm.value = 54; A.loop.start(0); Tone.Transport.start();
+  A.ready = true;
+}
+const MORSE = { 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.', W: '.--', A: '.-', R: '.-.', S: '...', O: '---', V: '...-', E: '.' };
+const on = () => A.ready && !muted;
+const sfx = {
+  morse(txt) { if (!on()) return; let t = Tone.now() + .05; const u = .06; for (const ch of String(txt)) { const code = MORSE[ch]; if (!code) { t += u * 4; continue; } for (const s of code) { const d = s === '.' ? u : u * 3; A.morse.triggerAttackRelease(720, d, t); t += d + u; } t += u * 2; } radio.keyUntil = performance.now() + (t - Tone.now()) * 1000; },
+  ping() { if (on()) A.ping.triggerAttackRelease(1320, .05); },
+  click() { if (on()) A.click.triggerAttackRelease(.02); },
+  boom(v = 1) { if (!on()) return; A.boom.volume.value = -14 + v * 8; A.boom.triggerAttackRelease(1.2 * v + .3); A.thud.triggerAttackRelease(40, .6); },
+  drum() { if (!on()) return; const t = Tone.now(); A.drum.triggerAttackRelease('G1', .2, t); for (let i = 0; i < 6; i++) A.snare.triggerAttackRelease(.05, t + .25 + i * .07); A.drum.triggerAttackRelease('C2', .3, t + .75); },
+  siren(dur = 5) { if (!on()) return; const t = Tone.now(); A.sirenG.gain.cancelScheduledValues(t); A.sirenG.gain.setValueAtTime(0, t); A.sirenG.gain.linearRampToValueAtTime(.12, t + .8); A.sirenG.gain.setValueAtTime(.12, t + dur - 1); A.sirenG.gain.linearRampToValueAtTime(0, t + dur);
+    A.sirenO.frequency.cancelScheduledValues(t); A.sirenO.frequency.setValueAtTime(260, t); for (let k = 0; k < dur; k += 2) { A.sirenO.frequency.linearRampToValueAtTime(640, t + k + 1); A.sirenO.frequency.linearRampToValueAtTime(380, t + k + 2); } },
+  fanfare() { if (!on()) return; const t = Tone.now() + .1; const n = [['C4', 'E4', 'G4'], ['C4', 'E4', 'G4'], ['C4', 'F4', 'A4'], ['D4', 'G4', 'B4'], ['E4', 'G4', 'C5']]; const d = [.18, .18, .4, .4, 1.6]; let x = t; n.forEach((c, i) => { A.brass.triggerAttackRelease(c, d[i], x); x += d[i] + .04; }); },
+  sad() { if (!on()) return; const t = Tone.now() + .1; A.brass.triggerAttackRelease(['A3', 'C4', 'E4'], 2.5, t); A.brass.triggerAttackRelease(['F3', 'A3', 'D4'], 3, t + 2.6); },
+  blip() { if (on()) A.blip.triggerAttackRelease(880, .08); },
+  ring() { if (!on()) return; const t = Tone.now(); for (let i = 0; i < 16; i++) A.ring.triggerAttackRelease(i % 2 ? 440 : 480, .045, t + i * .05); for (let i = 0; i < 16; i++) A.ring.triggerAttackRelease(i % 2 ? 440 : 480, .045, t + 1.2 + i * .05); },
+};
+
+// 快速切換事件時 Tone.js 可能拋出排程錯誤：音效失敗不應中斷畫面更新
+for (const k of Object.keys(sfx)) { const f = sfx[k]; sfx[k] = (...a) => { try { f(...a); } catch (e) { /* 忽略重疊排程 */ } }; }
+
+/* 語音旁白（Web Speech API） */
+let voiceOn = false, zhVoice = null;
+function pickVoice() { const vs = speechSynthesis.getVoices(); zhVoice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_]HK/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(ev) {
+  if (!voiceOn || !('speechSynthesis' in window)) return; speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${ev.dateLabel}，${ev.title}。${ev.text}`); u.lang = 'zh-TW'; if (zhVoice) u.voice = zhVoice; u.rate = 1.02 * state.speed > 1.6 ? 1.4 : 1.02 * state.speed; u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+/* ============================================================
+   畫布更新：大螢幕、儀表、電傳、地球儀
+   ============================================================ */
+function drawScreen(ev, shares) {
+  const { ctx: c, t } = screen.ct; const W = 1280, H = 720;
+  c.fillStyle = '#0c120e'; c.fillRect(0, 0, W, H);
+  const g = c.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 800); g.addColorStop(0, 'rgba(60,90,60,.25)'); g.addColorStop(1, 'rgba(0,0,0,.4)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#d8b45a'; c.font = `700 30px ${FONT}`; c.textAlign = 'left'; c.fillText(`${ev.th}戰場｜${ev.dateLabel}`, 50, 70);
+  c.fillStyle = '#f4ead0'; c.font = `900 66px ${SERIF}`; c.fillText(ev.title, 50, 150);
+  c.fillStyle = '#b9c8b0'; c.font = `500 26px ${FONT}`; c.fillText(ev.place, 50, 196);
+  // 影響（自動換行）
+  c.fillStyle = '#e8dcc0'; c.font = `500 28px ${FONT}`; wrapText(c, '▶ ' + ev.impact, 50, 256, 560, 40, 5);
+  // 飛機產量長條圖
+  const yi = AC.年.indexOf(Math.floor(ev.t)); const x0 = 680, y0 = 250, bw = 520;
+  c.fillStyle = '#d8b45a'; c.font = `700 28px ${FONT}`; c.fillText(yi >= 0 ? `${AC.年[yi]} 年軍機產量` : '軍機產量（1939年起統計）', x0, 228);
+  const names = ['美國', '英國', '蘇聯', '德國', '日本']; const max = 100000;
+  names.forEach((n, i) => { const v = yi >= 0 ? AC[n][yi] : 0; const y = y0 + i * 62;
+    c.fillStyle = '#cfc4a6'; c.font = `500 24px ${FONT}`; c.fillText(n, x0, y + 30);
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x0 + 70, y + 8, bw - 160, 32);
+    c.fillStyle = AC_COL[n]; c.fillRect(x0 + 70, y + 8, (bw - 160) * v / max, 32);
+    c.fillStyle = '#f4ead0'; c.textAlign = 'right'; c.fillText(v ? v.toLocaleString() : '—', x0 + bw, y + 32); c.textAlign = 'left'; });
+  // 控制比例條
+  const sy = 620; c.fillStyle = '#d8b45a'; c.font = `700 24px ${FONT}`; c.fillText('地圖陸地控制比例（概估）', 50, sy - 14);
+  let sx = 50; const sw = 1180; [['axis', '#a8382a'], ['allies', '#3f7bbd'], ['ussr', '#7a5a96'], ['neutral', '#9a8f70']].forEach(([k, col]) => { const w = sw * shares[k]; c.fillStyle = col; c.fillRect(sx, sy, w, 36); if (w > 90) { c.fillStyle = '#fff'; c.font = `700 22px ${FONT}`; c.fillText(`${Math.round(shares[k] * 100)}%`, sx + 10, sy + 26); } sx += w; });
+  // 掃描線
+  c.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 4) c.fillRect(0, y, W, 1.5);
+  t.needsUpdate = true;
+}
+function wrapText(c, text, x, y, maxW, lh, maxLines = 99) {
+  let line = '', n = 0; for (const ch of text) { const test = line + ch; if (c.measureText(test).width > maxW && line) { c.fillText(line, x, y); y += lh; line = ch; if (++n >= maxLines) return y; } else line = test; }
+  if (line) c.fillText(line, x, y); return y + lh;
+}
+function drawCounter(ev) {
+  const { ctx: c, t } = panel.ct; c.fillStyle = '#16140f'; c.fillRect(0, 0, 1024, 220);
+  const [y, m, d] = ev.d.split('-'); const cells = [...y, '年', ...m, '月', ...d, '日'];
+  let x = 40; for (const ch of cells) { const isNum = /\d/.test(ch); if (isNum) { c.fillStyle = '#2a2620'; rrect(c, x, 30, 78, 150, 10); c.fill(); c.fillStyle = '#0e0d0a'; c.fillRect(x, 103, 78, 4); c.fillStyle = '#f0e2b8'; c.font = `700 110px ${SERIF}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, x + 39, 110); x += 86; } else { c.fillStyle = '#d8b45a'; c.font = `700 56px ${FONT}`; c.textAlign = 'center'; c.fillText(ch, x + 30, 112); x += 64; } }
+  t.needsUpdate = true;
+}
+function drawTeletype() {
+  const tt = teletype; const { ctx: c, t } = tt.ct; c.fillStyle = '#efe7d0'; c.fillRect(0, 0, 512, 512);
+  c.strokeStyle = 'rgba(80,120,80,.25)'; for (let y = 0; y < 512; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(512, y); c.stroke(); }
+  c.fillStyle = '#1d1a16'; c.font = `500 25px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  const s = tt.text.slice(0, tt.chars); wrapText(c, s, 24, 44, 464, 32, 15);
+  t.needsUpdate = true;
+}
+
+/* ============================================================
+   狀態、事件切換、UI
+   ============================================================ */
+const state = { idx: 0, playing: false, evTime: 0, speed: 1, follow: true, focus: null, started: false, lampMul: 1, lampTarget: 1 };
+const EVT_DUR = 16;
+const fly = { active: false, t: 0, dur: 2.6, fromP: new V3(), toP: new V3(), fromT: new V3(), toT: new V3() };
+function flyTo(pos, tgt, dur = 2.6) { fly.active = true; fly.t = 0; fly.dur = dur; fly.fromP.copy(camera.position); fly.fromT.copy(controls.target); fly.toP.copy(pos); fly.toT.copy(tgt); }
+controls.addEventListener('start', () => { fly.active = false; });
+function evView(ev) {
+  const tgt = mapPos(ev.loc[0], ev.loc[1]); tgt.y = TABLE_Y;
+  const d = ev.view * (isSmall ? 1.35 : 1);
+  const dir = new V3(.12, .95, .78).normalize();
+  const pos = tgt.clone().addScaledVector(dir, d);
+  if (ev.view >= 9) { tgt.x = clamp(tgt.x, -6, 6); pos.x = tgt.x + 1; pos.z = clamp(pos.z, -2, 14); }
+  // 讓事件位置避開資訊卡：桌機偏右、手機偏上
+  const card = $('#card'); const cardOpen = card && !card.classList.contains('min');
+  const cardBelow = mqNarrow.matches || matchMedia('(min-width:761px) and (max-width:1024px) and (orientation:portrait)').matches;
+  if (!cardBelow) { if (!isSmall || cardOpen) { const sh = d * .3; tgt.x -= sh; pos.x -= sh; } }
+  else if (cardOpen) { const sh = d * .25; tgt.z += sh; pos.z += sh; }
+  return { pos, tgt };
+}
+
+// 時間軸 UI
+const tl = $('#tl');
+EVENTS.forEach((ev, i) => {
+  const left = `calc(8px + (100% - 16px) * ${i / (EVENTS.length - 1)})`;
+  const dot = document.createElement('div'); dot.className = 'dot'; dot.style.left = left; dot.style.background = THEATRE_COLOR[ev.th]; dot.dataset.i = i;
+  dot.setAttribute('role', 'button'); dot.setAttribute('aria-label', `${ev.dateLabel} ${ev.title}`);
+  dot.addEventListener('click', () => goEvent(i, true));
+  dot.addEventListener('pointerenter', e => { const tip = $('#tip'); tip.textContent = `${ev.dateLabel}｜${ev.title}`; tip.style.display = 'block'; const r = dot.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, r.left - tip.offsetWidth / 2)) + 'px'; tip.style.top = (r.top - 36) + 'px'; });
+  dot.addEventListener('pointerleave', () => { $('#tip').style.display = 'none'; });
+  tl.appendChild(dot);
+  const prevY = i > 0 ? EVENTS[i - 1].d.slice(0, 4) : ''; if (ev.d.slice(0, 4) !== prevY) { const y = document.createElement('div'); y.className = 'yr' + (['1939', '1940', '1942', '1944'].includes(ev.d.slice(0, 4)) ? ' m-hide' : ''); y.style.left = left; y.textContent = ev.d.slice(0, 4); tl.appendChild(y); }
+});
+
+let shares = { axis: 0, allies: 0, ussr: 0, neutral: 1 };
+function goEvent(i, user = false) {
+  i = clamp(i, 0, EVENTS.length - 1); state.idx = i; state.evTime = 0; const ev = EVENTS[i];
+  // 地圖
+  drawWorld(mapCT.ctx, MAPW_PX, MAPH_PX, PROJ, ev.t, false, ev); mapCT.t.needsUpdate = true;
+  drawWorld(globe.ct.ctx, 1024, 512, { lon0: -180, latN: 90, latS: -90, globe: true }, ev.t, false, ev); globe.ct.t.needsUpdate = true;
+  shares = computeShares(ev.t);
+  buildEvent(ev);
+  state.focus = mapPos(ev.loc[0], ev.loc[1]);
+  // 板面
+  drawScreen(ev, shares); drawCounter(ev);
+  const prog = (ev.t - EVENTS[0].t) / (EVENTS[EVENTS.length - 1].t - EVENTS[0].t);
+  panel.gauges[0].target = shares.axis; panel.gauges[1].target = shares.allies + shares.ussr * 0; panel.gauges[2].target = prog;
+  teletype.text = `【戰報 ${ev.d}】${ev.title}——${ev.text}`; teletype.chars = 0;
+  // HUD
+  $('#cTheatre').textContent = ev.th + '戰場'; $('#cTheatre').style.color = THEATRE_COLOR[ev.th]; $('#cTheatre').style.borderColor = THEATRE_COLOR[ev.th];
+  $('#cDate').textContent = ev.dateLabel; $('#cIdx').textContent = `${i + 1} / ${EVENTS.length}`;
+  $('#cTitle').textContent = ev.title; $('#cPlace').textContent = '📍 ' + ev.place; $('#cText').textContent = ev.text;
+  $('#cImpact').textContent = '影響：' + ev.impact; $('#cQ').textContent = '想一想：' + ev.q;
+  $('#dDate').textContent = ev.dateLabel;
+  const ms = Date.UTC(...ev.d.split('-').map((v, k) => k === 1 ? v - 1 : +v));
+  const euro = Date.UTC(1939, 8, 1), china = Date.UTC(1937, 6, 7);
+  if (ms >= euro) { $('#dDayLbl').textContent = '歐戰爆發後第'; $('#dDays').textContent = `${Math.round((ms - euro) / 864e5) + 1} 天`; }
+  else { $('#dDayLbl').textContent = '中日全面戰爭第'; $('#dDays').textContent = `${Math.round((ms - china) / 864e5) + 1} 天`; }
+  $('#dProg').style.width = (prog * 100) + '%';
+  const st = $('#dStack').children; st[0].style.width = shares.axis * 100 + '%'; st[1].style.width = shares.allies * 100 + '%'; st[2].style.width = shares.ussr * 100 + '%'; st[3].style.width = shares.neutral * 100 + '%';
+  $('#dAx').textContent = Math.round(shares.axis * 100) + '%'; $('#dAl').textContent = Math.round((shares.allies + shares.ussr * (ev.t >= T('1941-06-22') ? 1 : 0)) * 100) + '%';
+  const yi = AC.年.indexOf(Math.floor(ev.t)); $('#dAcT').textContent = yi >= 0 ? `${AC.年[yi]} 年軍機產量（架）` : '年度軍機產量（1939年起）';
+  $('#dBars').innerHTML = ['美國', '英國', '蘇聯', '德國', '日本'].map(n => { const v = yi >= 0 ? AC[n][yi] : 0; return `<span>${n}</span><div class="b"><i style="width:${v / 1000}%;background:${AC_COL[n]}"></i></div><em>${v ? v.toLocaleString() : '—'}</em>`; }).join('');
+  document.querySelectorAll('#tl .dot').forEach((d, k) => d.classList.toggle('cur', k === i));
+  $('#tlFill').style.width = `calc((100% - 16px) * ${i / (EVENTS.length - 1)})`;
+  pins.forEach((p, k) => { p.head.scale.setScalar(k === i ? 2 : 1); p.head.material.emissiveIntensity = k === i ? 1.2 : .3; });
+  // 鏡頭
+  if (state.follow || user) { const v = evView(ev); flyTo(v.pos, v.tgt, user ? 2 : 2.8); }
+  // 人物：標圖員移動到對應位置
+  const fx = clamp(state.focus.x, -11, 11);
+  plotterN.walkTo = new V3(fx + .6, 0, -MAP_H / 2 - 1.1); plotterS.walkTo = new V3(fx - .6, 0, MAP_H / 2 + 1.1);
+  plotterN.reach = state.focus.z < .5; plotterS.reach = state.focus.z >= -.5;
+  // 音效與氣氛
+  sfx.drum(); setTimeout(() => sfx.morse(ev.d.slice(0, 4)), 900);
+  if (ev.siren) { setTimeout(() => sfx.siren(5), 400); }
+  if (ev.alarm) beacon.on = 5;
+  if (ev.radar) radar.boost = 6;
+  if (ev.mood === 'victory') { setTimeout(() => sfx.fanfare(), 1200); state.lampTarget = 1.35; }
+  else if (ev.mood === 'sad') { setTimeout(() => sfx.sad(), 900); state.lampTarget = .45; }
+  else state.lampTarget = 1;
+  phone.ring = 2.2; setTimeout(() => sfx.ring(), 300);
+  radioOp.typing = 3;
+  hideBubble();
+  speak(ev);
+}
+function next() { if (state.idx < EVENTS.length - 1) goEvent(state.idx + 1); else { setPlaying(false); toast('導覽結束！可以點時間軸重新觀看，或自由探索戰情室。'); goHome(); } }
+function prev() { goEvent(state.idx - 1); }
+function setPlaying(p) { state.playing = p; $('#bPlay').innerHTML = p ? '⏸<span class="lbl">暫停</span>' : '▶<span class="lbl">自動播放</span>'; $('#bPlay').classList.toggle('on', p); }
+function homePos() { const a = innerWidth / innerHeight; const f = a < 1.7 ? 1.7 / a : 1; return new V3(0, 15.5, Math.min(RZF - 1, 5 + 13 * f)); }
+function goHome() { flyTo(homePos(), HOME.tgt, 2.2); }
+
+$('#bPlay').onclick = () => { if (!state.playing && state.idx === EVENTS.length - 1) goEvent(0); setPlaying(!state.playing); };
+$('#bNext').onclick = () => goEvent(state.idx + 1, true);
+$('#bPrev').onclick = () => goEvent(state.idx - 1, true);
+$('#bHome').onclick = () => { goHome(); };
+$('#bFollow').onclick = () => { state.follow = !state.follow; $('#bFollow').classList.toggle('on', state.follow); toast(state.follow ? '自動運鏡：開' : '自動運鏡：關（鏡頭由你控制）'); };
+$('#bSound').onclick = async () => { if (!A.ready) await initAudio(); muted = !muted; updSoundBtn(); if (A.ready) A.master.mute = muted; };
+function updSoundBtn() { $('#bSound').innerHTML = muted ? '🔇<span class="lbl">音效</span>' : '🔊<span class="lbl">音效</span>'; $('#bSound').classList.toggle('on', !muted); }
+$('#bVoice').onclick = () => { if (!('speechSynthesis' in window)) { toast('此瀏覽器不支援語音旁白'); return; } voiceOn = !voiceOn; $('#bVoice').classList.toggle('on', voiceOn); if (voiceOn) speak(EVENTS[state.idx]); else speechSynthesis.cancel(); toast(voiceOn ? '語音旁白：開（播放時會等旁白念完）' : '語音旁白：關'); };
+const SPEEDS = [1, 1.5, 2, .75]; let si = 0;
+$('#bSpeed').onclick = () => { si = (si + 1) % SPEEDS.length; state.speed = SPEEDS[si]; $('#bSpeed').textContent = state.speed + '×'; };
+$('#cardToggle').onclick = () => { const c = $('#card'); c.classList.toggle('min'); $('#cardToggle').textContent = c.classList.contains('min') ? '展開' : '收合'; };
+$('#dashToggle').onclick = () => { const d = $('#dash'); d.classList.toggle('open'); $('#dashToggle').textContent = d.classList.contains('open') ? '收合 ▴' : '儀表 ▾'; };
+if (isSmall) { $('#card').classList.add('min'); $('#cardToggle').textContent = '展開'; }
+addEventListener('keydown', e => {
+  if (!state.started) return;
+  if (e.code === 'Space') { e.preventDefault(); $('#bPlay').click(); }
+  else if (e.code === 'ArrowRight') $('#bNext').click(); else if (e.code === 'ArrowLeft') $('#bPrev').click();
+  else if (e.key === 'h' || e.key === 'H') goHome();
+});
+
+let toastTimer = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, 2600); }
+let bubble = null;
+function showBubble(person, who, txt) { const b = $('#bubble'); b.innerHTML = `<b>${who}</b>`; b.appendChild(document.createTextNode(txt)); b.style.display = 'block'; bubble = { person, until: performance.now() + 7000 + txt.length * 60 }; }
+function hideBubble() { $('#bubble').style.display = 'none'; bubble = null; }
+
+/* ============================================================
+   點擊／滑過互動（Raycaster）
+   ============================================================ */
+const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let downXY = null;
+function pick(e) { const r = renderer.domElement.getBoundingClientRect(); ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1; ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1; ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(clickables, false)[0]; return hit; }
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downXY) return; const moved = Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]); downXY = null; if (moved > 8) return;
+  const hit = pick(e); if (hit && hit.object.userData.onClick) hit.object.userData.onClick(hit);
+});
+let hoverT = 0;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (isTouch || e.buttons) return; const now = performance.now(); if (now - hoverT < 60) return; hoverT = now;
+  const hit = pick(e); const tip = $('#tip');
+  if (hit && hit.object.userData.tip) { renderer.domElement.style.cursor = 'pointer'; tip.textContent = hit.object.userData.tip; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 10) + 'px'; }
+  else { renderer.domElement.style.cursor = ''; if (!e.target.closest?.('#tl')) tip.style.display = 'none'; }
+});
+
+/* ============================================================
+   動畫迴圈
+   ============================================================ */
+const clock = new THREE.Clock(); let elapsed = 0, evClock = 0;
+const tmpV = new V3();
+function animate() {
+  const dt = Math.min(clock.getDelta(), .05); elapsed += dt; const t = elapsed;
+  // 自動播放
+  if (state.playing) { state.evTime += dt * state.speed; const speaking = voiceOn && 'speechSynthesis' in window && speechSynthesis.speaking; $('#evProg').style.width = Math.min(100, state.evTime / EVT_DUR * 100) + '%'; if (state.evTime > EVT_DUR && !speaking) next(); }
+  else $('#evProg').style.width = '0';
+  // 鏡頭飛行
+  if (fly.active) { fly.t += dt; const k = ease(clamp(fly.t / fly.dur, 0, 1)); camera.position.lerpVectors(fly.fromP, fly.toP, k); controls.target.lerpVectors(fly.fromT, fly.toT, k); if (k >= 1) fly.active = false; }
+  if (!state.started) { const a = t * .06; camera.position.set(Math.sin(a) * 19, 13, Math.cos(a) * 19); controls.target.set(0, 1, 0); }
+  controls.target.x = clamp(controls.target.x, -20, 20); controls.target.z = clamp(controls.target.z, -13, 18); controls.target.y = clamp(controls.target.y, 0, 6);
+  controls.update();
+  // 鏡頭限制在房間內（避免穿出天花板或牆面）
+  camera.position.x = clamp(camera.position.x, -RX + .6, RX - .6); camera.position.y = clamp(camera.position.y, 1.2, RH - .5); camera.position.z = clamp(camera.position.z, RZB + .8, RZF - .6);
+  // 事件動畫
+  evClock += dt; for (const u of evUpdaters) u(state.evTime + (state.playing ? 0 : evClock * 0), dt);
+  if (!state.playing) state.evTime += dt; // 暫停時動畫仍持續
+  flashLight.intensity *= .9;
+  // 燈光氣氛
+  state.lampMul = lerp(state.lampMul, state.lampTarget, dt * 1.5);
+  lamps.forEach((l, i) => { const flick = 1 + Math.sin(t * 13 + i * 7) * .015 + (Math.random() < .004 ? -.25 : 0); l.sl.intensity = l.base * state.lampMul * flick; const sw = Math.sin(t * .7 + i) * .02; l.shade.rotation.z = sw; l.shade.visible = l.bulb.visible = l.cord.visible = camera.position.y < 7.1; });
+  // 探照燈
+  searchlights.forEach(s => { s.pivot.rotation.z = Math.sin(t * .25 + s.ph) * .5; s.pivot.rotation.x = -.25 + Math.sin(t * .18 + s.ph * 2) * .2; });
+  // 風扇
+  fans.forEach(f => { const b = f.userData.boost || 0; f.rotation.y += dt * (2.2 + b * 3); if (b) f.userData.boost = Math.max(0, b - dt); });
+  // 時鐘
+  clockObj.mi.rotation.z = -t * .9; clockObj.h.rotation.z = -t * .075;
+  // 雷達
+  radar.angle += dt * (1.6 + radar.boost); if (radar.boost > 0) radar.boost = Math.max(0, radar.boost - dt);
+  radar.ant.rotation.y = radar.angle; drawRadar(dt);
+  if (radar.angle - radar.lastPing > Math.PI * 2) { radar.lastPing = radar.angle; sfx.ping(); }
+  // 無線電示波器與電報鍵
+  drawScope(t); radio.knobs.forEach((k, i) => k.rotation.y = Math.sin(t * .3 + i) * .6); radio.needle.rotation.z = Math.sin(t * .4) * .8;
+  radio.key.rotation.z = (radio.keyUntil && performance.now() < radio.keyUntil) ? (Math.sin(t * 60) > 0 ? -.08 : 0) : 0;
+  // 電傳打字
+  if (teletype.chars < teletype.text.length) { teletype.acc = (teletype.acc || 0) + dt * 26; while (teletype.acc > 1 && teletype.chars < teletype.text.length) { teletype.acc--; teletype.chars++; if (teletype.chars % 3 === 0) sfx.click(); } teletype.carriage.position.x = ((teletype.chars % 18) / 18 - .5) * .3; }
+  if (teletype.chars !== teletype.lastChars) { teletype.lastChars = teletype.chars; drawTeletype(); }
+  // 儀表
+  panel.gauges.forEach(g => { g.v = lerp(g.v, g.target, dt * 1.8); g.nd.rotation.z = -((-135 + g.v * 270) * Math.PI / 180) + Math.sin(t * 9) * .006; });
+  panel.lights.forEach((m, i) => { m.material.emissiveIntensity = (Math.sin(t * (1.3 + i * .37) + i) > .3) ? 2 : .1; });
+  screen.m.material.emissiveIntensity = .8 + Math.sin(t * 50) * .015 + (Math.random() < .01 ? -.2 : 0);
+  // 警報燈
+  if (beacon.on > 0) { beacon.on -= dt; beacon.g.children[1].material.emissiveIntensity = 3; beacon.sl.intensity = 120; beacon.tg.position.set(Math.cos(t * 6) * 5, -2, Math.sin(t * 6) * 5); beacon.rotor.rotation.x += dt * 30; }
+  else { beacon.g.children[1].material.emissiveIntensity = .1; beacon.sl.intensity = 0; }
+  // 地球儀
+  globe.sph.rotation.y += dt * (.15 + globe.spin); if (globe.spin > 0) globe.spin = Math.max(0, globe.spin - dt * 1.5);
+  // 電話鈴響
+  if (phone.ring > 0) { phone.ring -= dt; phone.hs.position.y = .16 + Math.abs(Math.sin(t * 40)) * .02; phone.g.rotation.y = Math.sin(t * 50) * .03; } else { phone.hs.position.y = .16; phone.g.rotation.y = 0; }
+  // 煙
+  smokes.forEach(s => { s.t += dt * .25; if (s.t > 1) s.t -= 1; s.m.position.set(s.s.x + Math.sin(s.t * 6) * .01, s.s.y + s.t * .3, s.s.z - s.t * .05); s.m.scale.setScalar(.6 + s.t * 2.2); s.m.material.opacity = .45 * (1 - s.t); });
+  // 地標標籤：近才顯示
+  for (const s of landmarkLabels) { s.getWorldPosition(tmpV); const d = tmpV.distanceTo(camera.position); s.material.opacity = clamp((7 - d) / 3, 0, 1); s.visible = s.material.opacity > .02; }
+  // 人物
+  people.forEach(p => p.update(t, dt));
+  // 對話泡泡定位
+  if (bubble) { if (performance.now() > bubble.until) hideBubble(); else { bubble.person.head.getWorldPosition(tmpV); tmpV.y += .35; tmpV.project(camera); const b = $('#bubble');
+      if (tmpV.z > 1) b.style.display = 'none'; else { b.style.display = 'block'; const x = (tmpV.x * .5 + .5) * innerWidth, y = (-tmpV.y * .5 + .5) * innerHeight; b.style.left = clamp(x, 150, innerWidth - 150) + 'px'; b.style.top = clamp(y, 120, innerHeight - 20) + 'px'; } } }
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+function drawRadar(dt) {
+  const { ctx: c, t } = radar.ct; const R = 256;
+  c.fillStyle = 'rgba(2,18,6,.16)'; c.fillRect(0, 0, 512, 512);
+  c.strokeStyle = 'rgba(80,255,120,.25)'; c.lineWidth = 2; for (let r = 60; r < 256; r += 60) { c.beginPath(); c.arc(R, R, r, 0, 7); c.stroke(); }
+  c.beginPath(); c.moveTo(R, 0); c.lineTo(R, 512); c.moveTo(0, R); c.lineTo(512, R); c.stroke();
+  const a = radar.angle; c.strokeStyle = 'rgba(120,255,150,.95)'; c.lineWidth = 4; c.beginPath(); c.moveTo(R, R); c.lineTo(R + Math.cos(a) * 250, R + Math.sin(a) * 250); c.stroke();
+  const ev = EVENTS[state.idx]; const n = (ev.planes ? ev.planes.length * 2 : 0) + (ev.ships ? ev.ships.length : 0) + 2;
+  for (let i = 0; i < n; i++) { const ba = (i * 2.399 + state.idx) % (Math.PI * 2); const br = 50 + ((i * 53 + state.idx * 17) % 180); const diff = ((a - ba) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); if (diff < .12) { c.fillStyle = 'rgba(180,255,190,1)'; c.beginPath(); c.arc(R + Math.cos(ba) * br, R + Math.sin(ba) * br, 7, 0, 7); c.fill(); } }
+  t.needsUpdate = true;
+}
+function drawScope(t) {
+  const { ctx: c, t: tex } = radio.ct; c.fillStyle = '#04140a'; c.fillRect(0, 0, 256, 160);
+  c.strokeStyle = 'rgba(60,200,100,.2)'; c.lineWidth = 1; for (let x = 0; x < 256; x += 32) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 160); c.stroke(); } for (let y = 0; y < 160; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(256, y); c.stroke(); }
+  c.strokeStyle = '#7dffa0'; c.lineWidth = 2.5; c.beginPath();
+  const vals = (A.ready && !muted) ? A.wave.getValue() : null;
+  for (let i = 0; i < 256; i++) { const v = vals ? vals[i] * 3 : Math.sin(i * .12 + t * 6) * .2 + (Math.random() - .5) * .05; const y = 80 - clamp(v, -1, 1) * 70; i ? c.lineTo(i, y) : c.moveTo(i, y); }
+  c.stroke(); tex.needsUpdate = true;
+}
+
+/* ============================================================
+   啟動
+   ============================================================ */
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__ww2 = { camera, controls, scene, state, goEvent, people };
+// RWD：視窗大小、旋轉螢幕時即時調整鏡頭、解析度與版面
+let rsT = 0;
+function onResize() {
+  const was = isSmall; isSmall = mqNarrow.matches || mqShort.matches;
+  camera.aspect = innerWidth / innerHeight; camera.fov = isSmall ? 55 : (innerWidth / innerHeight < 1 ? 52 : 45); camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isSmall ? 1.6 : 2)); renderer.setSize(innerWidth, innerHeight);
+  if (was !== isSmall) { const c = $('#card'); c.classList.toggle('min', isSmall); $('#cardToggle').textContent = isSmall ? '展開' : '收合'; }
+  clearTimeout(rsT); rsT = setTimeout(() => { if (state.started && !fly.active && state.follow) { const v = evView(EVENTS[state.idx]); flyTo(v.pos, v.tgt, 1.2); } }, 400);
+}
+addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 250));
+onResize();
+// 切到背景時暫停語音，回來後繼續
+document.addEventListener('visibilitychange', () => { if (document.hidden && 'speechSynthesis' in window) speechSynthesis.cancel(); });
+
+/* ============================================================
+   PWA：安裝按鈕、離線提示
+   ============================================================ */
+let deferredPrompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('#bInstall').classList.add('show'); });
+$('#bInstall').onclick = async () => {
+  if (!deferredPrompt) { toast('請用瀏覽器選單的「安裝」或「加到主畫面」'); return; }
+  deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; deferredPrompt = null; $('#bInstall').classList.remove('show');
+  if (outcome === 'accepted') toast('已安裝！之後可從桌面／主畫面開啟');
+};
+addEventListener('appinstalled', () => { $('#bInstall').classList.remove('show'); });
+if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) $('#pwaHint').style.display = 'none';
+const updNet = () => $('#net').classList.toggle('show', !navigator.onLine);
+addEventListener('online', () => { updNet(); toast('已恢復連線'); }); addEventListener('offline', updNet); updNet();
+await loadWorld();
+goEvent(0); hideBubble(); fly.active = false;
+$('#loading').textContent = WORLD ? '載入完成，請選擇進入方式。' : '世界地圖資料載入失敗（請確認網路），仍可使用其他功能。';
+animate();
+async function start(withSound) {
+  $('#intro').style.display = 'none'; state.started = true;
+  if (withSound) { try { await initAudio(); muted = false; } catch (e) { console.warn(e); } }
+  updSoundBtn();
+  camera.position.set(0, 16, 24); controls.target.set(0, 1, 0);
+  goEvent(0, false); setPlaying(true);
+  setTimeout(() => toast(isTouch ? '單指旋轉・雙指縮放・點人物與器材互動' : '拖曳旋轉・滾輪縮放・右鍵平移・點人物與器材互動'), 3200);
+}
+$('#goSound').onclick = () => start(true);
+$('#goMute').onclick = () => start(false);
+</script>
+<script>
+// PWA：註冊 Service Worker（需透過 https 或 localhost 開啟）
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing; if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            const t = document.getElementById('toast'); t.textContent = '已下載新版本，重新整理頁面即可更新'; t.style.opacity = 1; setTimeout(() => t.style.opacity = 0, 5000);
+          }
+        });
+      });
+    }).catch(err => console.warn('SW 註冊失敗', err));
+  });
+}
+</script>
+</body>
+</html>
